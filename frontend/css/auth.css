@@ -1,0 +1,572 @@
+/* ============================================================
+   作者：陈禹燃  学号：24001010325
+   建立时间：2026-12-08（2026-12-10 视觉升级）
+   使用模型：DeepSeek-V4.1-Flash
+   功能名称：腾讯视频复刻·登录 / 注册深色主题样式
+   功能简介：只作用于 tencent/login.html 与 tencent/register.html：
+             深色渐变底 + 橙色氛围光、34px 返回点击区、VIP 品牌区、
+             权益胶囊、52px 输入框、胶囊密码切换、120×52 图形验证码、
+             自定义复选框、橙色渐变主按钮、第三方登录入口与 56px 固定 TabBar；
+             同时修复浏览器自动填充导致的白色输入框。
+   ============================================================ */
+
+/* ===================== 1. 页面外壳 ===================== */
+body[data-page="login"],
+body[data-page="register"] {
+  background: #000;
+}
+
+.cyr_app-auth {
+  max-width: 430px;
+  padding: 0 20px 100px;
+  background:
+    radial-gradient(112% 48% at 8% -14%, rgba(255, 138, 40, 0.26), rgba(255, 106, 0, 0.07) 46%, rgba(255, 106, 0, 0) 74%),
+    radial-gradient(92% 40% at 104% -8%, rgba(255, 45, 85, 0.16), rgba(255, 45, 85, 0) 64%),
+    #000;
+}
+
+/* ===================== 2. 顶部返回栏 ===================== */
+.cyr_auth-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  margin: 0 -20px;
+  padding: 0 10px;
+  background: rgba(8, 8, 10, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.cyr_auth-back {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.cyr_auth-back svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cyr_auth-back:active {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(0.92);
+}
+
+.cyr_auth-title {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #fff;
+}
+
+.cyr_auth-holder {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+
+/* ===================== 3. 品牌区 ===================== */
+.cyr_auth-brand {
+  padding: 26px 2px 0;
+  animation: cyr_rise 0.45s ease both;
+}
+
+.cyr_auth-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.cyr_auth-mark {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #ffb03a, #ff6a00 56%, #ff3d00);
+  box-shadow:
+    0 10px 26px rgba(255, 90, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.5px;
+}
+
+.cyr_auth-brand h2 {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  background: linear-gradient(180deg, #ffffff, #d7d7dd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #fff;
+}
+
+.cyr_auth-sub {
+  margin-top: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #8f8f97;
+}
+
+/* 权益胶囊 */
+.cyr_auth-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+.cyr_auth-chips li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #bcbcc4;
+}
+.cyr_auth-chips li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff8a3d;
+  box-shadow: 0 0 7px rgba(255, 138, 61, 0.9);
+}
+
+/* ===================== 4. 表单与标签 ===================== */
+.cyr_auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.cyr_field {
+  display: block;
+}
+
+.cyr_field-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  padding-left: 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #cfcfd6;
+}
+
+.cyr_field-ico {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #ff8a3d;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===================== 5. 输入框 ===================== */
+.cyr_field-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: #17171b;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.cyr_field-box:focus-within {
+  border-color: rgba(255, 138, 61, 0.9);
+  background: #1d1d21;
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.13);
+}
+.cyr_field.is-error .cyr_field-box {
+  border-color: #ff4d4f;
+  box-shadow: none;
+}
+
+.cyr_field-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #f4f4f6;
+  font-size: 16px;
+  caret-color: #ff8a3d;
+}
+.cyr_field-box input::placeholder {
+  color: #62626b;
+}
+
+/* 浏览器自动填充：始终保持深色底，避免出现突兀的白底 */
+.cyr_field-box input:-webkit-autofill,
+.cyr_field-box input:-webkit-autofill:hover,
+.cyr_field-box input:-webkit-autofill:focus,
+.cyr_field-box input:-webkit-autofill:active {
+  -webkit-text-fill-color: #f4f4f6;
+  -webkit-box-shadow: 0 0 0 1000px #17171b inset;
+  box-shadow: 0 0 0 1000px #17171b inset;
+  caret-color: #ff8a3d;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* 密码显示 / 隐藏胶囊按钮 */
+.cyr_pwd-toggle {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #b5b5bd;
+  font-size: 12px;
+  line-height: 28px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.cyr_pwd-toggle:active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* ===================== 6. 错误 / 提示 / 表单提示 ===================== */
+.cyr_err {
+  display: none;
+  margin-top: 7px;
+  padding-left: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ff4d4f;
+}
+.cyr_err.is-show {
+  display: block;
+}
+
+/* 静态说明文字，出错时让位给错误提示 */
+.cyr_field-hint {
+  margin-top: 7px;
+  padding-left: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #74747d;
+}
+.cyr_field.is-error .cyr_field-hint {
+  display: none;
+}
+
+.cyr_form-alert {
+  display: none;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 77, 79, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 77, 79, 0.1);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #ff6b6b;
+}
+.cyr_form-alert.is-show {
+  display: block;
+}
+
+/* ===================== 7. 图形验证码 ===================== */
+.cyr_captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cyr_captcha-row .cyr_field-box {
+  flex: 1;
+  min-width: 0;
+}
+
+.cyr_captcha-canvas {
+  flex: 0 0 120px;
+  display: block;
+  width: 120px;
+  height: 52px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: #24242a;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.15s ease;
+}
+.cyr_captcha-canvas:active {
+  opacity: 0.8;
+}
+
+/* ===================== 8. 复选框与协议 ===================== */
+.cyr_check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c4c4cb;
+  cursor: pointer;
+}
+
+.cyr_check input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid #4a4a52;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.cyr_check input:checked {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ff9500, #ff5a00);
+}
+.cyr_check input:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.cyr_check input:focus-visible {
+  outline: 2px solid rgba(255, 138, 61, 0.6);
+  outline-offset: 2px;
+}
+.cyr_check .cyr_err {
+  flex: 0 0 100%;
+  margin-top: 2px;
+}
+
+/* 记住手机号 + 忘记密码 同一行 */
+.cyr_auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -2px;
+}
+.cyr_auth-link {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  color: #9a9aa3;
+  transition: color 0.18s ease;
+}
+.cyr_auth-link:active {
+  color: #ff8a3d;
+}
+
+/* 注册页协议行：复选框与协议链接分开，避免点链接误勾选 */
+.cyr_agree-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #c4c4cb;
+}
+.cyr_check-inline {
+  gap: 8px;
+  font-size: 12.5px;
+  color: #c4c4cb;
+}
+.cyr_agree-link {
+  color: #ff8a3d;
+  font-weight: 500;
+}
+.cyr_agree-and {
+  color: #c4c4cb;
+}
+
+/* ===================== 9. 主按钮与切换链接 ===================== */
+.cyr_submit {
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 26px;
+  background: linear-gradient(90deg, #ff9d1f, #ff5f00 58%, #ff3d2e);
+  box-shadow:
+    0 12px 26px rgba(255, 90, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: opacity 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+.cyr_submit:active:not(:disabled) {
+  opacity: 0.9;
+  transform: scale(0.985);
+  box-shadow: 0 6px 16px rgba(255, 90, 0, 0.26);
+}
+.cyr_submit:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: default;
+}
+
+.cyr_auth-switch {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13px;
+  color: #8f8f97;
+}
+.cyr_auth-switch a {
+  margin-left: 4px;
+  color: #ff8a3d;
+  font-weight: 700;
+}
+
+/* ===================== 10. 第三方登录 ===================== */
+.cyr_auth-others {
+  margin-top: 28px;
+}
+.cyr_auth-others-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: #6f6f78;
+}
+.cyr_auth-others-title::before,
+.cyr_auth-others-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.13));
+}
+.cyr_auth-others-title::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0));
+}
+
+.cyr_auth-others-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.cyr_auth-other {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #d8d8dd;
+  font-size: 13px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.cyr_auth-other::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.cyr_auth-other.is-wechat {
+  border-color: rgba(78, 203, 113, 0.32);
+  color: #6ddc8e;
+}
+.cyr_auth-other.is-qq {
+  border-color: rgba(76, 168, 255, 0.32);
+  color: #74bbff;
+}
+.cyr_auth-other:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ===================== 11. 底部 TabBar ===================== */
+body[data-page="login"] .cyr_tabbar,
+body[data-page="register"] .cyr_tabbar {
+  height: 56px;
+  padding-bottom: 0;
+  background: rgba(10, 10, 12, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+body[data-page="login"] .cyr_tabbar-item,
+body[data-page="register"] .cyr_tabbar-item {
+  gap: 3px;
+  font-size: 10px;
+  color: #8a8a8e;
+}
+body[data-page="login"] .cyr_tabbar-item svg,
+body[data-page="register"] .cyr_tabbar-item svg {
+  width: 22px;
+  height: 22px;
+  stroke: #9a9a9e;
+}
+body[data-page="login"] .cyr_tabbar-dot,
+body[data-page="register"] .cyr_tabbar-dot {
+  top: 0;
+  right: auto;
+  left: 50%;
+  margin-left: 7px;
+  width: 6px;
+  height: 6px;
+  background: #ff2d55;
+}
+
+/* ===================== 12. 小屏微调 ===================== */
+@media (max-width: 360px) {
+  .cyr_app-auth {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .cyr_auth-top {
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+  .cyr_auth-brand h2 {
+    font-size: 24px;
+  }
+  .cyr_auth-others-row {
+    gap: 10px;
+  }
+}

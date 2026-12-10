@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin="videos">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·后台视频管理
+    功能简介：分页展示视频列表，支持关键词搜索、新增 / 编辑弹窗
+              （标题、类型、评分、年份、地区、集数、海报、hero、
+              简介、演员、标签、榜单文案）与删除确认，
+              数据来自 /api/admin/videos 系列接口。
+  -->
+  <title>视频管理 | 腾讯视频管理后台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/admin.js"></script>
+</head>
+<body>
+
+<div class="cyr_admin">
+  <aside class="cyr_sidebar" id="cyr_sidebar"></aside>
+
+  <div class="cyr_main">
+    <header class="cyr_topbar" id="cyr_topbar"></header>
+
+    <main class="cyr_content">
+      <section class="cyr_panel">
+        <div class="cyr_panel-head">
+          <div class="cyr_searchbar">
+            <input class="cyr_input" id="cyr_video_kw" type="search" placeholder="搜索标题 / 类型 / 简介">
+            <button class="cyr_btn cyr_btn-primary" id="cyr_video_search" type="button">搜索</button>
+          </div>
+          <button class="cyr_btn cyr_btn-primary" id="cyr_video_add" type="button">+ 新增视频</button>
+        </div>
+
+        <div class="cyr_table-wrap">
+          <table class="cyr_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>标题</th>
+                <th>类型</th>
+                <th>评分</th>
+                <th>年份</th>
+                <th>地区</th>
+                <th>集数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cyr_video_body"></tbody>
+          </table>
+        </div>
+
+        <div class="cyr_pager" id="cyr_video_pager"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 新增 / 编辑弹窗 -->
+<div class="cyr_modal" id="cyr_video_modal" aria-hidden="true">
+  <div class="cyr_modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cyr_video_modal_title">
+    <div class="cyr_modal-head">
+      <h2 id="cyr_video_modal_title">新增视频</h2>
+      <button class="cyr_modal-close" type="button" data-close="cyr_video_modal" aria-label="关闭">×</button>
+    </div>
+
+    <form id="cyr_video_form">
+      <input type="hidden" id="cyr_video_id">
+      <div class="cyr_modal-body">
+        <div class="cyr_form-grid">
+          <label class="cyr_form-item cyr_full" for="cyr_video_title">
+            <span>标题</span>
+            <input class="cyr_input" id="cyr_video_title" type="text" maxlength="60" placeholder="请输入视频标题">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_type">
+            <span>类型</span>
+            <select class="cyr_input" id="cyr_video_type"></select>
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_score">
+            <span>评分</span>
+            <input class="cyr_input" id="cyr_video_score" type="number" min="0" max="10" step="0.1" placeholder="0.0">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_year">
+            <span>年份</span>
+            <input class="cyr_input" id="cyr_video_year" type="text" maxlength="10" placeholder="如 2026">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_region">
+            <span>地区</span>
+            <input class="cyr_input" id="cyr_video_region" type="text" maxlength="20" placeholder="如 中国大陆">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_episodes">
+            <span>集数</span>
+            <input class="cyr_input" id="cyr_video_episodes" type="text" maxlength="30" placeholder="如 全 40 集">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_rank">
+            <span>榜单文案</span>
+            <input class="cyr_input" id="cyr_video_rank" type="text" maxlength="40" placeholder="如 电视剧热播榜第1名">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_poster">
+            <span>海报路径</span>
+            <input class="cyr_input" id="cyr_video_poster" type="text" placeholder="如 images/card1.png">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_hero">
+            <span>Hero 路径</span>
+            <input class="cyr_input" id="cyr_video_hero" type="text" placeholder="默认与海报相同（留空即可）">
+          </label>
+
+          <label class="cyr_form-item cyr_full" for="cyr_video_desc">
+            <span>简介</span>
+            <textarea class="cyr_input" id="cyr_video_desc" rows="4" maxlength="500" placeholder="请输入内容简介"></textarea>
+          </label>
+
+          <label class="cyr_form-item cyr_full" for="cyr_video_cast">
+            <span>演员（英文逗号分隔）</span>
+            <input class="cyr_input" id="cyr_video_cast" type="text" placeholder="如 张予曦, 王阳, 刘敏涛">
+          </label>
+
+          <label class="cyr_form-item cyr_full" for="cyr_video_tags">
+            <span>标签（英文逗号分隔）</span>
+            <input class="cyr_input" id="cyr_video_tags" type="text" placeholder="如 古装, 悬疑, 独播">
+          </label>
+        </div>
+      </div>
+
+      <div class="cyr_modal-foot">
+        <button class="cyr_btn" type="button" data-close="cyr_video_modal">取消</button>
+        <button class="cyr_btn cyr_btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/videos.js"></script>
+</body>
+</html>

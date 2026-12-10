@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·影片详情页
+    功能简介：按 URL 中的 id 渲染大图、标题、评分、标签、简介折叠、
+              选集九宫格与相关推荐，底部固定追剧按钮并本地持久化。
+  -->
+  <title>影片详情|24001010325 陈禹燃</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/chenyuran.css">
+</head>
+<body data-page="detail">
+
+<div class="cyr_app has-actionbar">
+
+  <!-- ===================== 顶部大图 ===================== -->
+  <section class="cyr_detail-hero" id="cyr_detail_hero">
+    <img id="cyr_hero_img" src="images/banner1.png" alt="影片大图">
+    <button class="cyr_detail-back" type="button" aria-label="返回" data-back>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+  </section>
+
+  <!-- ===================== 影片信息头 ===================== -->
+  <section class="cyr_detail-head">
+    <div class="cyr_detail-poster">
+      <img id="cyr_poster_img" src="images/card10.png" alt="影片海报">
+    </div>
+    <div class="cyr_detail-info">
+      <h1 id="cyr_title">影片标题</h1>
+      <div class="cyr_detail-score">
+        <b id="cyr_score">9.0</b>
+        <span id="cyr_rank">热播榜第1名</span>
+      </div>
+      <p class="cyr_detail-meta" id="cyr_meta">2026 · 中国大陆 · 更新至 32 集</p>
+    </div>
+  </section>
+
+  <!-- ===================== 内容 Tab ===================== -->
+  <nav class="cyr_tabs" id="cyr_detail_tabs">
+    <a href="javascript:;" class="cyr_tab-item is-active" data-panel="intro">简介</a>
+    <a href="javascript:;" class="cyr_tab-item" data-panel="episodes">选集</a>
+    <a href="javascript:;" class="cyr_tab-item" data-panel="related">相关</a>
+  </nav>
+
+  <!-- ===================== 简介 ===================== -->
+  <section class="cyr_panel is-active" id="cyr_panel_intro">
+    <div class="cyr_tags" id="cyr_tags"></div>
+    <div class="cyr_intro" id="cyr_intro">
+      <p class="cyr_intro-text" id="cyr_intro_text"></p>
+      <button class="cyr_intro-toggle" id="cyr_intro_toggle" type="button">展开全部</button>
+    </div>
+    <div class="cyr_section-head">
+      <h2>主要演员</h2>
+    </div>
+    <div class="cyr_tags" id="cyr_cast"></div>
+  </section>
+
+  <!-- ===================== 选集 ===================== -->
+  <section class="cyr_panel" id="cyr_panel_episodes">
+    <div class="cyr_section-head">
+      <h2>选集</h2>
+      <span id="cyr_ep_tip">共 30 集</span>
+    </div>
+    <div class="cyr_episodes" id="cyr_episodes"></div>
+  </section>
+
+  <!-- ===================== 相关推荐 ===================== -->
+  <section class="cyr_panel" id="cyr_panel_related">
+    <div class="cyr_section-head">
+      <h2>相关推荐</h2>
+      <span>同类型精选</span>
+    </div>
+    <div class="cyr_scroll-x" id="cyr_related"></div>
+  </section>
+
+  <!-- ===================== 底部固定操作条 ===================== -->
+  <div class="cyr_actionbar">
+    <button class="cyr_btn cyr_btn-ghost" type="button" id="cyr_follow_btn" data-follow-id="1" data-label="+ 追剧" data-label-on="已追剧">+ 追剧</button>
+    <button class="cyr_btn cyr_btn-primary cyr_btn-flex" type="button" id="cyr_play_btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:#fff">
+        <path d="M8 5l11 7-11 7z"/>
+      </svg>
+      立即播放
+    </button>
+  </div>
+
+  <!-- ===================== 底部 TabBar ===================== -->
+  <nav class="cyr_tabbar">
+    <a href="index.html" class="cyr_tabbar-item" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+      <span>首页</span>
+    </a>
+    <a href="list.html?type=推荐" class="cyr_tabbar-item" data-tab="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="5" width="11" height="14" rx="2"/>
+        <path d="M17.5 8.5l3.5 2.6-3.5 2.6z"/>
+      </svg>
+      <span>短剧</span>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="vip" data-toast="会员专区开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l7 16 7-16"/></svg>
+      <span>会员专区</span>
+      <i class="cyr_tabbar-dot"></i>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="shop" data-toast="好物商城开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2z"/>
+        <path d="M9 8a3 3 0 016 0"/>
+      </svg>
+      <span>好物</span>
+    </a>
+    <a href="profile.html" class="cyr_tabbar-item" data-tab="user">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>个人中心</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/chenyuran.js"></script>
+<script src="js/detail.js"></script>
+</body>
+</html>

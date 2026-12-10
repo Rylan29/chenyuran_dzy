@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!--
+  作者：陈禹燃  学号：24001010325
+  建立时间：2026-12-07
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：腾讯视频复刻·问AI
+  功能简介：只有聊天层的全屏观影助手，打开即进入对话，支持多轮会话、
+            流式回复、会话历史与搜索页「去问AI」带入问题。
+-->
+<title>问AI|24001010325 陈禹燃</title>
+<meta name="description" content="LLM 应用设计实验：腾讯视频风格「问AI」观影助手，支持多轮对话与会话管理。">
+<link rel="stylesheet" href="css/ai.css">
+</head>
+<body>
+<div class="app" id="app">
+    <section class="chat-layer" id="chatLayer" aria-label="问AI聊天窗口">
+        <header class="chat-header">
+            <button class="icon-btn" id="closeChat" aria-label="返回上一页">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="chat-title">
+                <span class="ai-logo" aria-hidden="true"><i></i><i></i></span>
+                <div class="chat-title-text">
+                    <span class="chat-title-main">问AI <span class="beta-badge">测试版</span></span>
+                    <span class="chat-session-name" id="chatSessionName">新对话</span>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="icon-btn" id="newChatBtn" aria-label="新建对话">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button class="icon-btn" id="historyBtn" aria-label="历史会话">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="chat-body" id="chatBody"></div>
+
+        <button class="scroll-bottom" id="scrollBottom" type="button" aria-label="回到底部" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="composer">
+            <div class="composer-box">
+                <textarea id="chatInput" rows="1" placeholder="问AI或找你想要的" autocomplete="off"></textarea>
+                <button class="send-btn" id="sendBtn" aria-label="发送">
+                    <svg class="icon-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+                </button>
+            </div>
+            <p class="composer-tip">Enter 发送 · Shift + Enter 换行</p>
+        </div>
+
+        <div class="drawer-mask" id="drawerMask" hidden></div>
+        <aside class="history-drawer" id="historyDrawer" aria-label="历史会话" hidden>
+            <div class="drawer-head">
+                <h2>历史会话</h2>
+                <button class="icon-btn" id="closeHistory" aria-label="关闭历史会话">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <input class="history-search" id="historySearch" type="search" placeholder="搜索会话" autocomplete="off" aria-label="搜索历史会话">
+            <button class="new-chat-btn" id="drawerNewChat" type="button">+ 新建对话</button>
+            <button class="clear-chat-btn" id="clearCurrentChat" type="button">清空当前对话</button>
+            <ul class="history-list" id="historyList"></ul>
+        </aside>
+    </section>
+</div>
+<script src="js/ai.js"></script>
+</body>
+</html>

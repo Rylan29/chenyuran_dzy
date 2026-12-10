@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin="dashboard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·后台仪表盘
+    功能简介：左侧导航 + 顶部管理员信息，展示视频 / 用户 / 分类 / 收藏
+              四项统计卡片，并用纯 canvas 绘制「分类内容数量」柱状图与
+              「近 7 天新增用户」折线图，数据全部来自
+              GET /api/admin/stat/overview，窗口 resize 时自动重绘。
+  -->
+  <title>仪表盘 | 腾讯视频管理后台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/admin.js"></script>
+</head>
+<body>
+
+<div class="cyr_admin">
+  <aside class="cyr_sidebar" id="cyr_sidebar"></aside>
+
+  <div class="cyr_main">
+    <header class="cyr_topbar" id="cyr_topbar"></header>
+
+    <main class="cyr_content">
+      <!-- 统计卡片 -->
+      <section class="cyr_stat-grid">
+        <div class="cyr_stat-card is-blue">
+          <div class="cyr_stat-label">视频总数</div>
+          <div class="cyr_stat-value" id="cyr_stat_videos">--</div>
+          <div class="cyr_stat-hint">全部在库内容</div>
+        </div>
+        <div class="cyr_stat-card">
+          <div class="cyr_stat-label">用户总数</div>
+          <div class="cyr_stat-value" id="cyr_stat_users">--</div>
+          <div class="cyr_stat-hint">含管理员账号</div>
+        </div>
+        <div class="cyr_stat-card">
+          <div class="cyr_stat-label">分类总数</div>
+          <div class="cyr_stat-value" id="cyr_stat_categories">--</div>
+          <div class="cyr_stat-hint">前台频道分类</div>
+        </div>
+        <div class="cyr_stat-card">
+          <div class="cyr_stat-label">收藏总数</div>
+          <div class="cyr_stat-value" id="cyr_stat_favorites">--</div>
+          <div class="cyr_stat-hint">用户追剧记录</div>
+        </div>
+      </section>
+
+      <!-- 图表 -->
+      <section class="cyr_charts">
+        <div class="cyr_chart-card">
+          <div class="cyr_chart-head">
+            <h2 class="cyr_chart-title">分类内容数量</h2>
+            <span class="cyr_chart-note">按视频类型统计</span>
+          </div>
+          <canvas class="cyr_chart-canvas" id="cyr_chart_type" aria-label="分类内容数量柱状图" role="img"></canvas>
+        </div>
+
+        <div class="cyr_chart-card">
+          <div class="cyr_chart-head">
+            <h2 class="cyr_chart-title">近 7 天新增用户</h2>
+            <span class="cyr_chart-note">按注册日期统计</span>
+          </div>
+          <canvas class="cyr_chart-canvas" id="cyr_chart_week" aria-label="近 7 天新增用户折线图" role="img"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="js/dashboard.js"></script>
+</body>
+</html>

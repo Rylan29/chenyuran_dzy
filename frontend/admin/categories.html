@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin="categories">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·后台分类管理
+    功能简介：展示全部分类（ID / 名称 / 排序），支持新增、编辑
+              （name、sort）与删除确认，数据来自 /api/admin/categories
+              系列接口，重复名称等错误会以 Toast 形式提示。
+  -->
+  <title>分类管理 | 腾讯视频管理后台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/admin.js"></script>
+</head>
+<body>
+
+<div class="cyr_admin">
+  <aside class="cyr_sidebar" id="cyr_sidebar"></aside>
+
+  <div class="cyr_main">
+    <header class="cyr_topbar" id="cyr_topbar"></header>
+
+    <main class="cyr_content">
+      <section class="cyr_panel">
+        <div class="cyr_panel-head">
+          <div class="cyr_searchbar">
+            <input class="cyr_input" id="cyr_category_kw" type="search" placeholder="搜索分类名称">
+            <button class="cyr_btn cyr_btn-primary" id="cyr_category_search" type="button">搜索</button>
+          </div>
+          <button class="cyr_btn cyr_btn-primary" id="cyr_category_add" type="button">+ 新增分类</button>
+        </div>
+
+        <div class="cyr_table-wrap">
+          <table class="cyr_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>名称</th>
+                <th>排序</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cyr_category_body"></tbody>
+          </table>
+        </div>
+
+        <div class="cyr_pager" id="cyr_category_pager"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 新增 / 编辑弹窗 -->
+<div class="cyr_modal" id="cyr_category_modal" aria-hidden="true">
+  <div class="cyr_modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cyr_category_modal_title">
+    <div class="cyr_modal-head">
+      <h2 id="cyr_category_modal_title">新增分类</h2>
+      <button class="cyr_modal-close" type="button" data-close="cyr_category_modal" aria-label="关闭">×</button>
+    </div>
+
+    <form id="cyr_category_form">
+      <input type="hidden" id="cyr_category_id">
+      <div class="cyr_modal-body">
+        <div class="cyr_form-grid">
+          <label class="cyr_form-item cyr_full" for="cyr_category_name">
+            <span>分类名称</span>
+            <input class="cyr_input" id="cyr_category_name" type="text" maxlength="20" placeholder="如 纪录片">
+          </label>
+          <label class="cyr_form-item cyr_full" for="cyr_category_sort">
+            <span>排序值</span>
+            <input class="cyr_input" id="cyr_category_sort" type="number" step="1" value="0" placeholder="数字越小越靠前">
+          </label>
+        </div>
+      </div>
+
+      <div class="cyr_modal-foot">
+        <button class="cyr_btn" type="button" data-close="cyr_category_modal">取消</button>
+        <button class="cyr_btn cyr_btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/categories.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·个人中心
+    功能简介：根据本地 token 请求个人资料与收藏接口，切换未登录 / 已登录视图，
+              展示昵称、打码手机号、VIP 卡片与追剧 / 收藏 / 历史数据，
+              提供功能列表与退出登录。
+  -->
+  <title>个人中心|24001010325 陈禹燃</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/chenyuran.css">
+</head>
+<body data-page="profile">
+
+<div class="cyr_app">
+
+  <!-- ===================== 顶部栏 ===================== -->
+  <header class="cyr_topbar">
+    <h1 class="cyr_page-title">我的</h1>
+  </header>
+
+  <!-- ===================== 未登录 ===================== -->
+  <section class="cyr_profile-head" id="cyr_guest">
+    <div class="cyr_avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="9" r="3.4"/>
+        <path d="M5 20c1.4-3.6 4-5.4 7-5.4s5.6 1.8 7 5.4"/>
+      </svg>
+    </div>
+    <div class="cyr_profile-info">
+      <h1>未登录</h1>
+      <p>登录后同步追剧记录</p>
+    </div>
+    <a class="cyr_btn cyr_btn-primary cyr_profile-login" href="login.html">去登录</a>
+  </section>
+
+  <!-- ===================== 已登录 ===================== -->
+  <section class="cyr_profile-head" id="cyr_member" hidden>
+    <div class="cyr_avatar" id="cyr_avatar"></div>
+    <div class="cyr_profile-info">
+      <h1 id="cyr_nickname">腾讯视频用户</h1>
+      <p id="cyr_phone">138****8888</p>
+    </div>
+  </section>
+
+  <!-- VIP 会员卡 -->
+  <section class="cyr_vip" id="cyr_vip" hidden>
+    <div class="cyr_vip-logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <ellipse cx="20" cy="23" rx="12" ry="13.5" fill="#111"/>
+        <ellipse cx="20" cy="26" rx="8" ry="9.5" fill="#f7f7f7"/>
+        <ellipse cx="20" cy="16" rx="10" ry="9" fill="#111"/>
+        <circle cx="16.5" cy="15" r="1.9" fill="#fff"/>
+        <circle cx="23.5" cy="15" r="1.9" fill="#fff"/>
+        <path d="M20 18.6l2.6 2.2h-5.2z" fill="#ff9b1a"/>
+        <path d="M8 23.5c4 2.6 20 2.6 24 0v3.2c-4.4 2.6-19.6 2.6-24 0z" fill="#e5342b"/>
+      </svg>
+      <span>VIP</span>
+    </div>
+    <div class="cyr_vip-text">
+      <h2>会员已过期</h2>
+      <p>老友回归即享VIP首月特惠</p>
+    </div>
+    <button class="cyr_vip-btn" type="button" data-toast="会员续费页开发中">续费会员</button>
+  </section>
+
+  <!-- 数据行 -->
+  <section class="cyr_stats" id="cyr_stats" hidden>
+    <div class="cyr_stat">
+      <b id="cyr_stat_follow">0</b>
+      <span>追剧</span>
+    </div>
+    <div class="cyr_stat">
+      <b id="cyr_stat_fav">0</b>
+      <span>收藏</span>
+    </div>
+    <div class="cyr_stat">
+      <b id="cyr_stat_history">0</b>
+      <span>历史</span>
+    </div>
+  </section>
+
+  <!-- ===================== 功能列表 ===================== -->
+  <nav class="cyr_menu">
+    <button class="cyr_menu-item" type="button" data-toast="我的追剧列表开发中">
+      <i class="iconfont icon-youxiji" aria-hidden="true"></i>
+      <span class="cyr_menu-label">我的追剧</span>
+      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="cyr_menu-item" type="button" data-toast="观看历史记录开发中">
+      <i class="iconfont icon-a-504176336" aria-hidden="true"></i>
+      <span class="cyr_menu-label">观看历史</span>
+      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="cyr_menu-item" type="button" data-toast="我的收藏开发中">
+      <i class="iconfont icon-yingerpiaozhichi" aria-hidden="true"></i>
+      <span class="cyr_menu-label">我的收藏</span>
+      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="cyr_menu-item" type="button" data-toast="设置页开发中">
+      <i class="iconfont icon-a-504174024" aria-hidden="true"></i>
+      <span class="cyr_menu-label">设置</span>
+      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="cyr_menu-item" type="button" data-toast="帮助与反馈开发中">
+      <i class="iconfont icon-a-504174025" aria-hidden="true"></i>
+      <span class="cyr_menu-label">帮助与反馈</span>
+      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="cyr_menu-item is-danger" type="button" id="cyr_logout" hidden>
+      <i class="iconfont icon-a-504176338" aria-hidden="true"></i>
+      <span class="cyr_menu-label">退出登录</span>
+      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </nav>
+
+  <!-- ===================== 底部 TabBar ===================== -->
+  <nav class="cyr_tabbar">
+    <a href="index.html" class="cyr_tabbar-item" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+      <span>首页</span>
+    </a>
+    <a href="list.html?type=推荐" class="cyr_tabbar-item" data-tab="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="5" width="11" height="14" rx="2"/>
+        <path d="M17.5 8.5l3.5 2.6-3.5 2.6z"/>
+      </svg>
+      <span>短剧</span>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="vip" data-toast="会员专区开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l7 16 7-16"/></svg>
+      <span>会员专区</span>
+      <i class="cyr_tabbar-dot"></i>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="shop" data-toast="好物商城开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2z"/>
+        <path d="M9 8a3 3 0 016 0"/>
+      </svg>
+      <span>好物</span>
+    </a>
+    <a href="profile.html" class="cyr_tabbar-item" data-tab="user">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>个人中心</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/chenyuran.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

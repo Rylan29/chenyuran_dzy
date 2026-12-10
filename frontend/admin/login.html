@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin="login">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·后台管理员登录页
+    功能简介：手机号 + 密码登录后台，支持显示/隐藏密码；登录成功后
+              校验用户 role 是否为 admin，非管理员提示无权限；
+              成功写入 localStorage 的 cyr_admin_token / cyr_admin_user
+              并跳转仪表盘；已登录管理员再次打开会直接进入仪表盘。
+  -->
+  <title>管理员登录 | 腾讯视频管理后台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/admin.js"></script>
+</head>
+<body class="cyr_login-page">
+
+  <div class="cyr_login-card">
+    <!-- 左侧品牌信息 -->
+    <aside class="cyr_login-side">
+      <div class="cyr_login-brand">
+        <span class="cyr_login-logo">V</span>
+        <div>
+          <strong>腾讯视频</strong>
+          <small>管理后台</small>
+        </div>
+      </div>
+      <ul class="cyr_login-features">
+        <li>视频内容与榜单维护</li>
+        <li>分类排序统一管理</li>
+        <li>用户账号与角色管理</li>
+      </ul>
+      <p class="cyr_login-side-foot">24001010325 陈禹燃 · 高级网页设计</p>
+    </aside>
+
+    <!-- 右侧登录表单 -->
+    <div class="cyr_login-form">
+      <h1 class="cyr_login-title">管理员登录</h1>
+      <p class="cyr_login-sub">请使用管理员账号登录后台</p>
+
+      <form id="cyr_login_form" novalidate>
+        <label class="cyr_login-field" for="cyr_login_phone">
+          <span>手机号</span>
+          <input class="cyr_input" id="cyr_login_phone" name="phone" type="tel"
+                 inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号"
+                 autocomplete="username">
+        </label>
+
+        <label class="cyr_login-field" for="cyr_login_pwd">
+          <span>密码</span>
+          <div class="cyr_pwd-wrap">
+            <input class="cyr_input" id="cyr_login_pwd" name="password" type="password"
+                   maxlength="20" placeholder="请输入密码" autocomplete="current-password">
+            <button class="cyr_pwd-toggle" id="cyr_pwd_toggle" type="button">显示</button>
+          </div>
+        </label>
+
+        <p class="cyr_login-error" id="cyr_login_error" role="alert"></p>
+
+        <button class="cyr_btn cyr_btn-primary cyr_login-submit" id="cyr_login_submit" type="submit">登录</button>
+      </form>
+
+      <p class="cyr_login-hint">演示管理员账号：13800000000 / admin123</p>
+    </div>
+  </div>
+
+  <script src="js/login.js"></script>
+</body>
+</html>

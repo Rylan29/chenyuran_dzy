@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·搜索页
+    功能简介：还原腾讯视频 App 搜索页：顶部返回、紫色 AI 入口、搜索框与语音提示、
+              默认/可清空的历史搜索、两组可刷新的搜索发现词、榜单入口行、分类 Tab、
+              三列推荐海报；搜索时优先调用接口，失败时按本地数据过滤，空结果引导问AI。
+  -->
+  <title>搜索|24001010325 陈禹燃</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Crect x='8' y='5' width='3' height='14' rx='1.5' fill='%238b5cf6'/%3E%3Crect x='13' y='9' width='3' height='10' rx='1.5' fill='%23c084fc'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/chenyuran.css">
+  <link rel="stylesheet" href="css/search.css">
+</head>
+<body data-page="search">
+
+<div class="cyr_app cyr_s-app">
+
+  <!-- ===================== 顶部搜索行 ===================== -->
+  <header class="cyr_s-topbar">
+    <a class="cyr_s-back" href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 4L7 12l8 8"/>
+      </svg>
+    </a>
+
+    <a class="cyr_s-ai" href="ai.html" aria-label="问AI">
+      <span class="cyr_s-ai-bars" aria-hidden="true"><i></i><i></i></span>
+      <span class="cyr_s-ai-dot" aria-hidden="true"></span>
+    </a>
+
+    <div class="cyr_s-search">
+      <svg class="cyr_s-search-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="M15.5 15.5L21 21"/>
+      </svg>
+      <input class="cyr_s-input" id="cyr_kw" type="search"
+             placeholder="搜索影视、类型或剧情" autocomplete="off" enterkeyhint="search">
+      <button class="cyr_s-mic" id="cyr_mic" type="button" aria-label="语音搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/>
+          <path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/>
+        </svg>
+      </button>
+    </div>
+
+    <button class="cyr_s-submit" id="cyr_search_btn" type="button">搜索</button>
+  </header>
+
+  <!-- ===================== 历史搜索 / 搜索发现 / 榜单 ===================== -->
+  <section class="cyr_s-discover" id="cyr_discover">
+    <div class="cyr_s-head">
+      <h2>历史搜索</h2>
+      <button class="cyr_s-head-btn" id="cyr_history_clear" type="button" aria-label="清空搜索历史">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>
+        </svg>
+      </button>
+    </div>
+    <div class="cyr_s-chips" id="cyr_history"></div>
+
+    <div class="cyr_s-head">
+      <h2>搜索发现</h2>
+      <button class="cyr_s-head-btn" id="cyr_discover_refresh" type="button" aria-label="换一批">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6"/>
+        </svg>
+      </button>
+    </div>
+    <div class="cyr_s-chips cyr_s-chips-discover" id="cyr_discover_tags"></div>
+
+    <div class="cyr_s-rank">
+      <span>榜单</span>
+      <i class="cyr_s-sep" aria-hidden="true">|</i>
+      <span>筛选找片</span>
+    </div>
+  </section>
+
+  <!-- ===================== 分类与推荐 / 搜索结果 ===================== -->
+  <section class="cyr_s-results" id="cyr_results">
+    <nav class="cyr_s-tabs" id="cyr_tabs" aria-label="内容分类">
+      <button class="cyr_s-tab cyr_s-tab-active" type="button" data-type="全部" aria-selected="true">全部</button>
+      <button class="cyr_s-tab" type="button" data-type="电视剧" aria-selected="false">电视剧</button>
+      <button class="cyr_s-tab" type="button" data-type="电影" aria-selected="false">电影</button>
+      <button class="cyr_s-tab" type="button" data-type="综艺" aria-selected="false">综艺</button>
+      <button class="cyr_s-tab" type="button" data-type="动漫" aria-selected="false">动漫</button>
+      <button class="cyr_s-tab" type="button" data-type="少儿" aria-selected="false">少儿</button>
+      <button class="cyr_s-tab" type="button" data-type="纪录片" aria-selected="false">纪录</button>
+    </nav>
+
+    <p class="cyr_s-sub" id="cyr_sub">为你推荐·10 部</p>
+    <div class="cyr_s-grid" id="cyr_grid"></div>
+  </section>
+
+  <!-- ===================== 搜索结果为空 ===================== -->
+  <div class="cyr_s-empty" id="cyr_empty" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M16 16l5 5"/>
+    </svg>
+    <p>没有找到相关内容</p>
+    <a class="cyr_s-ai-btn" href="ai.html">去问AI</a>
+  </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/chenyuran.js"></script>
+<script src="js/search.js"></script>
+</body>
+</html>

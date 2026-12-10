@@ -1,0 +1,808 @@
+/* ============================================================
+   作者：陈禹燃  学号：24001010325
+   建立时间：2026-12-07
+   使用模型：DeepSeek-V4.1-Flash
+   功能名称：腾讯视频复刻·问AI样式
+   功能简介：问AI全屏聊天层的独立样式：顶栏、欢迎区、气泡、输入区、
+              历史会话抽屉与回到底部按钮，均使用本地字体与纯 CSS 绘制。
+   ============================================================ */
+
+/* ============ 问AI · 腾讯视频风格复刻 ============ */
+:root {
+    --bg: #000;
+    --panel: #161618;
+    --panel-2: #1c1c1e;
+    --text: #f5f5f7;
+    --muted: #8e8e93;
+    --line: rgba(255, 255, 255, 0.1);
+    --brand: #7c5cff;
+    --brand-2: #3b82f6;
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100dvh;
+    background: #050506;
+    color: var(--text);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+img {
+    display: block;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.app {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg);
+    overflow-x: hidden;
+}
+
+/* ---------- 图标按钮 ---------- */
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #e5e5ea;
+    transition: background 0.2s ease;
+}
+
+.icon-btn:active {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.icon-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.ai-logo {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+}
+
+.ai-logo i {
+    display: block;
+    width: 5px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #c4b5fd, #7c3aed);
+    animation: logoPulse 1.8s ease-in-out infinite;
+}
+
+.ai-logo i:first-child {
+    height: 16px;
+}
+
+.ai-logo i:last-child {
+    height: 11px;
+    animation-delay: 0.35s;
+    opacity: 0.85;
+}
+
+@keyframes logoPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.beta-badge {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #2f6bff;
+    color: #fff;
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: 500;
+}
+
+/* ---------- 聊天层 ---------- */
+.chat-layer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 430px;
+    transform: translateX(-50%);
+    background: #0b0b0c;
+}
+
+.chat-header {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(11, 11, 12, 0.85);
+    backdrop-filter: blur(18px);
+}
+
+.chat-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.chat-title-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 170px;
+}
+
+.chat-title-main {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.15;
+}
+
+.chat-session-name {
+    color: #77777e;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-actions {
+    display: flex;
+    gap: 2px;
+}
+
+.chat-actions .icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.chat-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 14px 10px;
+    scroll-behavior: smooth;
+}
+
+/* 欢迎区 */
+.welcome {
+    padding-top: 26px;
+    text-align: center;
+}
+
+.welcome-logo {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 30% 25%, #8b5cf6, #4c1d95 70%);
+    box-shadow: 0 12px 36px rgba(124, 92, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.welcome-logo i {
+    display: block;
+    width: 7px;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.welcome-logo i:first-child {
+    height: 26px;
+}
+
+.welcome-logo i:last-child {
+    height: 17px;
+    opacity: 0.8;
+}
+
+.welcome h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.welcome > p {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.quick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    text-align: left;
+}
+
+.quick-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #17171a;
+    color: #e8e8ed;
+    font-size: 13.5px;
+    line-height: 1.4;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.quick-chip::after {
+    content: "↗";
+    color: #8b5cf6;
+    font-size: 14px;
+    flex: none;
+}
+
+.quick-chip:active {
+    background: #222227;
+    border-color: rgba(139, 92, 246, 0.4);
+}
+
+/* 消息底部信息与操作 */
+.msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.msg-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 78%;
+}
+
+.msg.user .msg-main {
+    align-items: flex-end;
+}
+
+.msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    padding: 0 3px;
+    color: #636369;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.msg.user .msg-meta {
+    justify-content: flex-end;
+}
+
+.msg-action {
+    color: #8e8e93;
+    font-size: 10.5px;
+    line-height: 1;
+}
+
+.msg-action:active {
+    color: #c4b5fd;
+}
+
+.msg-action.retry {
+    color: #ff8f8f;
+}
+
+.bubble.error {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.28);
+    color: #ffb3b3;
+}
+
+.thinking-time {
+    margin-left: 8px;
+    color: #77777e;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.msg.user {
+    flex-direction: row-reverse;
+}
+
+.msg-avatar {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 30% 25%, #8b5cf6, #4c1d95 75%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.msg-avatar.me {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+}
+
+.bubble {
+    max-width: 100%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.62;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.msg.assistant .bubble {
+    background: var(--panel-2);
+    border-top-left-radius: 4px;
+    color: #ececf1;
+}
+
+.msg.user .bubble {
+    background: linear-gradient(135deg, #5b5bd6, #3b82f6);
+    border-top-right-radius: 4px;
+    color: #fff;
+}
+
+.bubble p {
+    margin: 0 0 6px;
+}
+
+.bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.bubble .md-h {
+    font-weight: 700;
+    margin: 4px 0 6px;
+    color: #fff;
+}
+
+.bubble .md-li {
+    padding-left: 2px;
+    margin: 0 0 4px;
+}
+
+.bubble strong {
+    color: #fff;
+    font-weight: 600;
+}
+
+.msg.user .bubble strong {
+    color: #fff;
+}
+
+.bubble code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px;
+}
+
+.bubble .code-block {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0d0d0f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow-x: auto;
+    white-space: pre;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+.bubble .code-block code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+}
+
+.md-gap {
+    display: block;
+    height: 6px;
+}
+
+/* 打字中 */
+.typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 2px;
+}
+
+.typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9a9aa2;
+    animation: typingDot 1.2s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typingDot {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* 输入区 */
+.composer {
+    flex: none;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    background: #0b0b0c;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.composer-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 5px 6px 5px 16px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: #1b1b1d;
+}
+
+.composer-box:focus-within {
+    border-color: rgba(139, 92, 246, 0.55);
+}
+
+#chatInput {
+    flex: 1;
+    min-height: 24px;
+    max-height: 112px;
+    margin: 5px 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 24px;
+    resize: none;
+}
+
+#chatInput::placeholder {
+    color: #77777e;
+}
+
+.send-btn {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #7c5cff, #3b82f6);
+    color: #fff;
+    transition: opacity 0.2s ease, transform 0.15s ease, background 0.2s ease;
+}
+
+.send-btn:active {
+    transform: scale(0.94);
+}
+
+.send-btn .icon-stop {
+    display: none;
+}
+
+.send-btn.stop {
+    background: #3a3a3c;
+}
+
+.send-btn.stop .icon-send {
+    display: none;
+}
+
+.send-btn.stop .icon-stop {
+    display: block;
+    width: 20px;
+    height: 20px;
+    color: #ff6b6b;
+}
+
+.send-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.send-btn.is-empty {
+    opacity: 0.45;
+}
+
+.composer-tip {
+    margin: 7px 0 0;
+    text-align: center;
+    color: #636369;
+    font-size: 10.5px;
+}
+
+/* 历史会话抽屉 */
+.history-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    width: 78%;
+    max-width: 320px;
+    padding: 14px 14px 20px;
+    background: #141416;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    transform: translateX(0);
+    transition: transform 0.26s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.history-drawer.closing {
+    transform: translateX(102%);
+}
+
+.drawer-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.drawer-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.new-chat-btn {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    border: 1px dashed rgba(139, 92, 246, 0.55);
+    background: rgba(124, 92, 255, 0.12);
+    color: #c4b5fd;
+    font-size: 13px;
+    text-align: center;
+}
+
+.history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-item {
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: #1a1a1d;
+    overflow: hidden;
+}
+
+.history-item.active {
+    border-color: rgba(139, 92, 246, 0.6);
+    background: rgba(124, 92, 255, 0.12);
+}
+
+.history-open {
+    display: block;
+    width: 100%;
+    padding: 10px 12px 6px;
+    text-align: left;
+}
+
+.h-title {
+    display: block;
+    font-size: 13px;
+    color: #ececf1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.h-pin-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(124, 92, 255, 0.22);
+    color: #b9a5ff;
+    font-size: 9.5px;
+    vertical-align: 1px;
+}
+
+.h-meta {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: #77777e;
+}
+
+.history-actions {
+    display: flex;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.history-actions button {
+    flex: 1;
+    padding: 7px 0;
+    font-size: 11.5px;
+    color: #9a9aa2;
+}
+
+.history-actions button + button {
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.history-actions .danger {
+    color: #ff7b7b;
+}
+
+.history-empty {
+    padding: 22px 10px;
+    text-align: center;
+    color: #6e6e75;
+    font-size: 12px;
+}
+
+/* 回到底部 */
+.scroll-bottom {
+    position: absolute;
+    right: 14px;
+    bottom: 118px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(40, 40, 44, 0.86);
+    color: #d1d1d6;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    animation: fadeIn 0.2s ease;
+}
+
+.scroll-bottom svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* 历史会话搜索 / 清空 */
+.history-search {
+    width: 100%;
+    height: 36px;
+    margin-bottom: 10px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    outline: none;
+    background: #1b1b1d;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.history-search::placeholder {
+    color: #6e6e75;
+}
+
+.clear-chat-btn {
+    width: 100%;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: #9a9aa2;
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.clear-chat-btn:active {
+    background: #1f1f22;
+}
+
+/* 页面与聊天层过渡 */
+@keyframes chatIn {
+    from {
+        opacity: 0.4;
+        transform: translateX(-50%) translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.chat-layer {
+    animation: chatIn 0.24s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-logo i,
+    .typing i {
+        animation: none;
+    }
+
+    .chat-layer {
+        animation: none;
+    }
+
+    .chat-body {
+        scroll-behavior: auto;
+    }
+}

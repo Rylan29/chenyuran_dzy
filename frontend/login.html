@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-07（2026-12-10 视觉升级）
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·登录页
+    功能简介：390px 深色登录界面：橙色氛围光底、返回箭头、VIP 品牌区与权益胶囊、
+              手机号 / 密码 / 图形验证码、记住手机号、忘记密码、橙色渐变主按钮、
+              微信 / QQ 第三方登录入口与固定 TabBar。
+              校验通过后调用 POST /api/user/login，保存 token 与用户信息，
+              失败把后端提示显示在对应字段或表单提示区。
+  -->
+  <title>登录|24001010325 陈禹燃</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/chenyuran.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body data-page="login">
+
+<div class="cyr_app cyr_app-auth">
+
+  <!-- ===================== 顶部栏 ===================== -->
+  <header class="cyr_auth-top">
+    <a class="cyr_auth-back" href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 class="cyr_auth-title">登录</h1>
+    <span class="cyr_auth-holder" aria-hidden="true"></span>
+  </header>
+
+  <!-- ===================== 品牌区 ===================== -->
+  <section class="cyr_auth-brand">
+    <div class="cyr_auth-brand-row">
+      <span class="cyr_auth-mark" aria-hidden="true">VIP</span>
+      <h2>腾讯视频</h2>
+    </div>
+    <p class="cyr_auth-sub">登录后可同步追剧记录、收藏与观看历史</p>
+    <ul class="cyr_auth-chips">
+      <li>多端同步</li>
+      <li>1080P 蓝光</li>
+      <li>会员抢先看</li>
+    </ul>
+  </section>
+
+  <!-- ===================== 登录表单 ===================== -->
+  <form class="cyr_auth-form" id="cyr_login_form" novalidate>
+    <!-- 手机号 -->
+    <div class="cyr_field" id="cyr_field_phone">
+      <label class="cyr_field-label" for="cyr_phone">
+        <svg class="cyr_field-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="7" y="2.5" width="10" height="19" rx="2.6"/>
+          <path d="M10.5 18.5h3"/>
+        </svg>手机号
+      </label>
+      <div class="cyr_field-box">
+        <input id="cyr_phone" name="phone" type="tel" inputmode="numeric" maxlength="11"
+               placeholder="请输入 11 位手机号" autocomplete="tel"
+               aria-describedby="cyr_phone_err">
+      </div>
+      <p class="cyr_err" id="cyr_phone_err" role="alert"></p>
+    </div>
+
+    <!-- 密码 -->
+    <div class="cyr_field" id="cyr_field_pwd">
+      <label class="cyr_field-label" for="cyr_pwd">
+        <svg class="cyr_field-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="8" cy="12" r="3.2"/>
+          <path d="M11.2 12H20M17 12v3M14.5 12v2.2"/>
+        </svg>密码
+      </label>
+      <div class="cyr_field-box">
+        <input id="cyr_pwd" name="password" type="password" maxlength="20"
+               placeholder="请输入 6-20 位密码" autocomplete="current-password"
+               aria-describedby="cyr_pwd_err">
+        <button class="cyr_pwd-toggle" id="cyr_pwd_toggle" type="button" aria-label="显示密码">显示</button>
+      </div>
+      <p class="cyr_err" id="cyr_pwd_err" role="alert"></p>
+    </div>
+
+    <!-- 图形验证码 -->
+    <div class="cyr_field" id="cyr_field_captcha">
+      <label class="cyr_field-label" for="cyr_captcha">
+        <svg class="cyr_field-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.6"/>
+          <circle cx="12" cy="12" r="2" fill="#ff8a00" stroke="none"/>
+        </svg>图形验证码
+      </label>
+      <div class="cyr_captcha-row">
+        <div class="cyr_field-box">
+          <input id="cyr_captcha" name="captcha" type="text" maxlength="4"
+                 placeholder="输入右侧 4 位字符" autocomplete="off"
+                 aria-describedby="cyr_captcha_err">
+        </div>
+        <canvas class="cyr_captcha-canvas" id="cyr_captcha_canvas" width="240" height="104"
+                role="img" aria-label="图形验证码，点击刷新" title="点击刷新验证码"></canvas>
+      </div>
+      <p class="cyr_err" id="cyr_captcha_err" role="alert"></p>
+    </div>
+
+    <!-- 接口错误提示 -->
+    <p class="cyr_form-alert" id="cyr_form_alert" role="alert"></p>
+
+    <!-- 记住手机号 / 忘记密码 -->
+    <div class="cyr_auth-row">
+      <label class="cyr_check">
+        <input type="checkbox" id="cyr_remember">
+        <span>记住我的手机号</span>
+      </label>
+      <a class="cyr_auth-link" href="javascript:;" data-toast="密码找回功能开发中">忘记密码？</a>
+    </div>
+
+    <button class="cyr_submit" type="submit">登录</button>
+  </form>
+
+  <p class="cyr_auth-switch">还没有账号？<a href="register.html">立即注册</a></p>
+
+  <!-- ===================== 第三方登录 ===================== -->
+  <section class="cyr_auth-others">
+    <p class="cyr_auth-others-title">其他登录方式</p>
+    <div class="cyr_auth-others-row">
+      <button class="cyr_auth-other is-wechat" type="button" data-toast="微信登录开发中">微信登录</button>
+      <button class="cyr_auth-other is-qq" type="button" data-toast="QQ 登录开发中">QQ 登录</button>
+    </div>
+  </section>
+
+  <!-- ===================== 底部 TabBar ===================== -->
+  <nav class="cyr_tabbar">
+    <a href="index.html" class="cyr_tabbar-item" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+      <span>首页</span>
+    </a>
+    <a href="list.html?type=推荐" class="cyr_tabbar-item" data-tab="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="5" width="11" height="14" rx="2"/>
+        <path d="M17.5 8.5l3.5 2.6-3.5 2.6z"/>
+      </svg>
+      <span>短剧</span>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="vip" data-toast="会员专区开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l7 16 7-16"/></svg>
+      <span>会员专区</span>
+      <i class="cyr_tabbar-dot"></i>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="shop" data-toast="好物商城开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2z"/>
+        <path d="M9 8a3 3 0 016 0"/>
+      </svg>
+      <span>好物</span>
+    </a>
+    <a href="profile.html" class="cyr_tabbar-item" data-tab="user">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>个人中心</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/chenyuran.js"></script>
+<script src="js/auth-captcha.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

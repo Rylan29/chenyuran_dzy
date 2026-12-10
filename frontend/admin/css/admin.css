@@ -1,0 +1,773 @@
+/* ============================================================
+   作者：陈禹燃  学号：24001010325
+   建立时间：2026-12-07
+   使用模型：DeepSeek-V4.1-Flash
+   功能名称：腾讯视频复刻·后台管理样式表
+   功能简介：后台登录页、侧栏布局、统计卡片、canvas 图表、表格、
+              表单弹窗、分页、Toast 与响应式适配的统一样式。
+              浅灰底 + 白色卡片 + 腾讯蓝 #2f6bff，侧栏深色 #15161a。
+              所有类名统一 cyr_ 前缀，不引用任何外链字体或图标。
+   ============================================================ */
+
+/* ===================== 1. 变量与重置 ===================== */
+:root {
+  --cyr-primary: #2f6bff;
+  --cyr-primary-dark: #1e54d8;
+  --cyr-bg: #f5f6f8;
+  --cyr-sidebar: #15161a;
+  --cyr-text: #1f2329;
+  --cyr-muted: #8a9099;
+  --cyr-border: #e6e8ec;
+  --cyr-danger: #e5484d;
+  --cyr-success: #18a058;
+  --cyr-radius: 10px;
+  --cyr-shadow: 0 8px 24px rgba(24, 32, 52, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--cyr-bg);
+  color: var(--cyr-text);
+  font: 14px/1.6 "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+body.cyr_modal-open { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+ul, ol { list-style: none; }
+
+/* ===================== 2. 后台外壳 ===================== */
+.cyr_admin { min-height: 100vh; }
+
+.cyr_sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  background: var(--cyr-sidebar);
+  color: #c7cbd3;
+}
+
+.cyr_brand {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cyr_brand-mark {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2f6bff, #6b9aff);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cyr_brand-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.cyr_brand-text small {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: #8b919c;
+}
+
+.cyr_nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.cyr_nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #c7cbd3;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cyr_nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.cyr_nav-link.is-active { background: var(--cyr-primary); color: #fff; }
+
+.cyr_nav-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.cyr_nav-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_sidebar-foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cyr_nav-logout { width: 100%; }
+
+.cyr_main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 220px;
+}
+
+.cyr_topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  padding: 0 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--cyr-border);
+}
+
+.cyr_topbar-title { font-size: 18px; font-weight: 600; }
+
+.cyr_topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.cyr_avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--cyr-primary);
+  color: #fff;
+  font-size: 14px;
+}
+
+.cyr_topbar-name { font-weight: 500; }
+
+.cyr_badge-role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eaf0ff;
+  color: var(--cyr-primary);
+  font-size: 11px;
+}
+
+.cyr_content { padding: 20px 24px 40px; }
+
+/* ===================== 3. 统计卡片 ===================== */
+.cyr_stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cyr_stat-card {
+  position: relative;
+  padding: 18px 20px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--cyr-border);
+  border-radius: 12px;
+  box-shadow: var(--cyr-shadow);
+}
+
+.cyr_stat-card::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(47, 107, 255, 0.08);
+}
+
+.cyr_stat-label { font-size: 13px; color: var(--cyr-muted); }
+
+.cyr_stat-value {
+  margin-top: 6px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cyr_stat-hint { margin-top: 6px; font-size: 12px; color: var(--cyr-muted); }
+.cyr_stat-card.is-blue .cyr_stat-value { color: var(--cyr-primary); }
+
+/* ===================== 4. 图表 ===================== */
+.cyr_charts {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.cyr_chart-card {
+  min-width: 0;
+  padding: 16px 18px 10px;
+  background: #fff;
+  border: 1px solid var(--cyr-border);
+  border-radius: 12px;
+  box-shadow: var(--cyr-shadow);
+}
+
+.cyr_chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.cyr_chart-title { font-size: 15px; font-weight: 600; }
+.cyr_chart-note { font-size: 12px; color: var(--cyr-muted); }
+
+.cyr_chart-canvas {
+  display: block;
+  width: 100%;
+  height: 260px;
+}
+
+/* ===================== 5. 面板与表格 ===================== */
+.cyr_panel {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--cyr-border);
+  border-radius: 12px;
+  box-shadow: var(--cyr-shadow);
+}
+
+.cyr_panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--cyr-border);
+}
+
+.cyr_panel-title { font-size: 16px; font-weight: 600; }
+.cyr_panel-sub { margin-top: 2px; font-size: 12px; color: var(--cyr-muted); }
+
+.cyr_table-wrap { overflow-x: auto; }
+
+.cyr_table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.cyr_table th,
+.cyr_table td {
+  padding: 11px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--cyr-border);
+}
+
+.cyr_table thead th {
+  background: #fafbfc;
+  color: #5b626d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cyr_table tbody tr:nth-child(even) { background: #fafbfc; }
+.cyr_table tbody tr:hover { background: #f2f6ff; }
+
+.cyr_cell-title { font-weight: 500; }
+
+.cyr_type-badge {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3455b8;
+  font-size: 12px;
+}
+
+.cyr_table-empty {
+  padding: 36px 0 !important;
+  text-align: center !important;
+  color: var(--cyr-muted);
+}
+
+.cyr_row-actions { display: flex; gap: 8px; }
+
+.cyr_role {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.cyr_role-admin { background: #eaf0ff; color: #2f6bff; }
+.cyr_role-user { background: #f0f1f3; color: #6b7280; }
+
+/* ===================== 6. 按钮与输入框 ===================== */
+.cyr_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--cyr-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--cyr-text);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cyr_btn:hover { background: #f7f9ff; border-color: #c9d3ea; }
+.cyr_btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.cyr_btn-primary {
+  background: var(--cyr-primary);
+  border-color: var(--cyr-primary);
+  color: #fff;
+}
+
+.cyr_btn-primary:hover {
+  background: var(--cyr-primary-dark);
+  border-color: var(--cyr-primary-dark);
+}
+
+.cyr_btn-danger {
+  background: #fff;
+  border-color: #f4c7c9;
+  color: var(--cyr-danger);
+}
+
+.cyr_btn-danger:hover { background: #fdeeee; border-color: var(--cyr-danger); }
+
+.cyr_btn-sm {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.cyr_input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--cyr-border);
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cyr_input:focus {
+  border-color: var(--cyr-primary);
+  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.12);
+}
+
+.cyr_searchbar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+/* ===================== 7. 分页 ===================== */
+.cyr_pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--cyr-border);
+}
+
+.cyr_page-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--cyr-border);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.cyr_page-btn:hover:not(:disabled) { border-color: var(--cyr-primary); color: var(--cyr-primary); }
+.cyr_page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.cyr_page-info { font-size: 13px; color: var(--cyr-muted); }
+
+/* ===================== 8. 弹窗与表单 ===================== */
+.cyr_modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(18, 20, 26, 0.55);
+}
+
+.cyr_modal.is-open { display: flex; }
+
+.cyr_modal-dialog {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  animation: cyr_pop 0.18s ease;
+}
+
+@keyframes cyr_pop {
+  from { opacity: 0.6; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.cyr_modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--cyr-border);
+}
+
+.cyr_modal-head h2 { font-size: 16px; font-weight: 600; }
+
+.cyr_modal-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--cyr-muted);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.cyr_modal-close:hover { background: #f2f3f5; color: var(--cyr-text); }
+
+.cyr_modal-body { padding: 18px 20px; }
+
+.cyr_modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--cyr-border);
+}
+
+.cyr_form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.cyr_form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cyr_form-item > span { color: #4b525c; font-weight: 500; }
+
+.cyr_form-item textarea.cyr_input {
+  height: auto;
+  min-height: 96px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.cyr_form-item select.cyr_input { padding-right: 8px; }
+.cyr_full { grid-column: 1 / -1; }
+
+/* ===================== 9. Toast ===================== */
+.cyr_toast-box {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cyr_toast {
+  min-width: 220px;
+  max-width: 360px;
+  padding: 11px 16px;
+  border-left: 4px solid var(--cyr-primary);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(18, 24, 40, 0.18);
+  font-size: 13px;
+  animation: cyr_toast-in 0.2s ease;
+}
+
+.cyr_toast-success { border-left-color: var(--cyr-success); }
+.cyr_toast-error { border-left-color: var(--cyr-danger); }
+
+.cyr_toast.is-hide {
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+@keyframes cyr_toast-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ===================== 10. 登录页 ===================== */
+.cyr_login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 8%, #e8efff 0, transparent 45%),
+    radial-gradient(circle at 88% 90%, #e6f0ff 0, transparent 42%),
+    var(--cyr-bg);
+}
+
+.cyr_login-card {
+  display: grid;
+  grid-template-columns: 320px 380px;
+  width: min(700px, 100%);
+  overflow: hidden;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(28, 40, 70, 0.14);
+}
+
+.cyr_login-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 36px 30px;
+  background: linear-gradient(150deg, #15161a 0%, #1d2a4d 62%, #2f6bff 145%);
+  color: #fff;
+}
+
+.cyr_login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cyr_login-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2f6bff, #6b9aff);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cyr_login-brand strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.cyr_login-brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #b9c4dd;
+}
+
+.cyr_login-features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  color: #d6dcea;
+}
+
+.cyr_login-features li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.cyr_login-features li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6b9aff;
+}
+
+.cyr_login-side-foot { font-size: 12px; color: #8f9bb5; }
+
+.cyr_login-form { padding: 36px 34px; }
+
+.cyr_login-title { font-size: 22px; font-weight: 600; }
+.cyr_login-sub { margin-top: 6px; font-size: 13px; color: var(--cyr-muted); }
+
+.cyr_login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.cyr_login-field > span { color: #4b525c; font-weight: 500; }
+
+.cyr_pwd-wrap { position: relative; }
+.cyr_pwd-wrap .cyr_input { padding-right: 64px; }
+
+.cyr_pwd-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  height: 28px;
+  padding: 0 10px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  background: #f1f3f6;
+  color: #5b626d;
+  font-size: 12px;
+}
+
+.cyr_pwd-toggle:hover { background: #e7eaf0; }
+
+.cyr_login-error {
+  min-height: 20px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--cyr-danger);
+}
+
+.cyr_login-submit {
+  width: 100%;
+  height: 42px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.cyr_login-hint {
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--cyr-muted);
+}
+
+/* ===================== 11. 响应式 ===================== */
+@media (max-width: 1100px) {
+  .cyr_stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cyr_charts { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .cyr_sidebar { width: 64px; }
+  .cyr_brand { justify-content: center; padding: 0; }
+  .cyr_brand-text,
+  .cyr_nav-label { display: none; }
+  .cyr_nav { padding: 10px 8px; }
+  .cyr_nav-link { justify-content: center; padding: 12px 0; }
+  .cyr_sidebar-foot { padding: 8px; }
+
+  .cyr_main { margin-left: 64px; }
+  .cyr_topbar { padding: 0 12px; }
+  .cyr_topbar-title { font-size: 16px; }
+  .cyr_topbar-name { display: none; }
+  .cyr_content { padding: 16px 12px 32px; }
+}
+
+@media (max-width: 760px) {
+  .cyr_login-card { grid-template-columns: 1fr; }
+  .cyr_login-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 20px 24px;
+  }
+  .cyr_login-features,
+  .cyr_login-side-foot { display: none; }
+  .cyr_login-form { padding: 26px 22px 30px; }
+  .cyr_form-grid { grid-template-columns: 1fr; }
+  .cyr_full { grid-column: auto; }
+}
