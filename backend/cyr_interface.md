@@ -1,0 +1,555 @@
+# cyr_interface.md · 腾讯视频移动端复刻 接口文档
+
+> 姓名：陈禹燃 | 学号：24001010325 |
+> 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+> 服务地址：`http://127.0.0.1:8325` · 所有接口以 `/api` 为前缀
+> 统一响应：`{ "code": 0, "msg": "提示信息", "data": {} }`，`code = 0` 成功，非 0 失败
+> 鉴权方式：登录后把 `token` 存入 localStorage，请求头携带 `Authorization: Bearer <token>`
+> 状态码约定：未登录 / token 失效返回 HTTP 401 + `code: 401`；非管理员返回 HTTP 403 + `code: 403`
+
+---
+
+## 一、接口清单
+
+| 序号 | 接口路径 | 方法 | 说明 | 鉴权 |
+| --- | --- | --- | --- | --- |
+| 1 | `/api/health` | GET | 服务健康检查 | 无 |
+| 2 | `/api/videos/list` | GET | 视频分页列表（可筛选类型） | 无 |
+| 3 | `/api/videos/detail` | GET | 按 id 查询详情（含相关推荐） | 无 |
+| 4 | `/api/videos/search` | GET | 关键词搜索 + 分页 | 无 |
+| 5 | `/api/videos/related` | GET | 同类型相关推荐 | 无 |
+| 6 | `/api/categories/list` | GET | 前台频道分类 | 无 |
+| 7 | `/api/user/register` | POST | 注册 | 无 |
+| 8 | `/api/user/login` | POST | 登录（返回 token） | 无 |
+| 9 | `/api/user/profile` | GET | 个人资料 + 追剧数 | 登录 |
+| 10 | `/api/user/logout` | POST | 退出登录 | 登录 |
+| 11 | `/api/user/favorites` | GET | 我的追剧列表 | 登录 |
+| 12 | `/api/user/favorites` | POST | 追剧 / 取消追剧（切换） | 登录 |
+| 13 | `/api/user/favorites/:videoId` | DELETE | 取消追剧 | 登录 |
+| 14 | `/api/admin/videos` | GET | 后台视频分页 + 搜索 | 管理员 |
+| 15 | `/api/admin/videos` | POST | 新增视频 | 管理员 |
+| 16 | `/api/admin/videos/:id` | PUT | 修改视频 | 管理员 |
+| 17 | `/api/admin/videos/:id` | DELETE | 删除视频 | 管理员 |
+| 18 | `/api/admin/categories` | GET | 后台分类分页 + 搜索 | 管理员 |
+| 19 | `/api/admin/categories` | POST | 新增分类 | 管理员 |
+| 20 | `/api/admin/categories/:id` | PUT | 修改分类 | 管理员 |
+| 21 | `/api/admin/categories/:id` | DELETE | 删除分类 | 管理员 |
+| 22 | `/api/admin/users` | GET | 后台用户分页 + 搜索 | 管理员 |
+| 23 | `/api/admin/users/:id` | PUT | 修改用户昵称 / 角色 | 管理员 |
+| 24 | `/api/admin/users/:id` | DELETE | 删除用户 | 管理员 |
+| 25 | `/api/admin/stat/overview` | GET | 仪表盘统计与图表数据 | 管理员 |
+| 26 | `/api/ai/chat` | POST | 问AI（普通响应） | 无 |
+| 27 | `/api/ai/chat/stream` | POST | 问AI（SSE 流式响应） | 无 |
+
+---
+
+## 二、前台内容接口
+
+### 1. 服务健康检查
+
+- 接口路径：`/api/health`
+- HTTP 方法：`GET`
+- 请求参数：无
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "service": "cyr-tencent-backend", "time": "2026-12-10T06:26:31.512Z" } }
+```
+
+- 修改时间：2026-12-10
+
+### 2. 视频列表
+
+- 接口路径：`/api/videos/list`
+- HTTP 方法：`GET`
+- 请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| page | 否 | int | 页码，默认 1 |
+| size | 否 | int | 每页条数，默认 12，上限 60 |
+| type | 否 | string | 分类名，如 `电视剧`；传 `推荐` 或不传表示全部 |
+| kw | 否 | string | 标题 / 类型 / 简介关键词 |
+
+请求示例：`/api/videos/list?page=1&size=6&type=综艺`
+
+- 响应格式：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 2,
+    "page": 1,
+    "size": 6,
+    "list": [
+      {
+        "id": 2,
+        "title": "现在就出发4",
+        "type": "综艺",
+        "poster": "images/card1.png",
+        "hero": "images/card1.png",
+        "score": 8.9,
+        "year": "2026",
+        "region": "中国大陆",
+        "episodes": "更新至 第9期",
+        "description": "几位常驻嘉宾再次背上行囊……",
+        "desc": "几位常驻嘉宾再次背上行囊……",
+        "cast": ["沈腾", "白敬亭", "贾冰", "宋亚轩"],
+        "tags": ["真人秀", "旅行", "爆笑", "独播"],
+        "rank": "综艺热播榜第1名",
+        "playCount": 745384,
+        "createdAt": "2026-12-10 14:26:40"
+      }
+    ]
+  }
+}
+```
+
+- 修改时间：2026-12-10
+
+### 3. 视频详情
+
+- 接口路径：`/api/videos/detail`
+- HTTP 方法：`GET`
+- 请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| id | 是 | int | 内容 id，详情页通过 `URLSearchParams` 解析 |
+
+请求示例：`/api/videos/detail?id=3`
+
+- 响应格式（字段同列表项，额外返回 `related` 相关推荐数组）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 3,
+    "title": "斗破苍穹年番",
+    "type": "动漫",
+    "score": 9.4,
+    "episodes": "更新至 215 集",
+    "cast": ["不一", "陈奕雯", "黑石稔", "冯骏骅"],
+    "tags": ["玄幻", "热血", "升级", "国漫"],
+    "desc": "萧炎自魔兽山脉归来……",
+    "related": [{ "id": 12, "title": "深海", "type": "动漫", "score": 9.2 }]
+  }
+}
+```
+
+- 失败示例：`{ "code": 404, "msg": "内容不存在或已下架", "data": null }`
+- 修改时间：2026-12-10
+
+### 4. 搜索
+
+- 接口路径：`/api/videos/search`
+- HTTP 方法：`GET`
+- 请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| kw | 是 | string | 关键词，匹配标题 / 类型 / 简介 / 演员 / 标签 |
+| page | 否 | int | 页码，默认 1 |
+| size | 否 | int | 每页条数，默认 100 |
+
+请求示例：`/api/videos/search?kw=三体&page=1`
+
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "kw": "三体", "total": 1, "page": 1, "size": 100, "list": [{ "id": 10, "title": "三体", "type": "电视剧", "score": 9.5 }] } }
+```
+
+- 修改时间：2026-12-10
+
+### 5. 相关推荐
+
+- 接口路径：`/api/videos/related`
+- HTTP 方法：`GET`
+- 请求参数：`id`（必填，内容 id）、`limit`（否，默认 8）
+- 请求示例：`/api/videos/related?id=1&limit=8`
+- 响应格式：`{ "code": 0, "msg": "ok", "data": [ { "id": 4, "title": "兰香如故", "type": "电视剧" } ] }`
+- 修改时间：2026-12-10
+
+### 6. 分类列表
+
+- 接口路径：`/api/categories/list`
+- HTTP 方法：`GET`
+- 请求参数：无
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "ok", "data": [ { "id": 1, "name": "电视剧", "sort": 1 }, { "id": 2, "name": "电影", "sort": 2 } ] }
+```
+
+- 修改时间：2026-12-10
+
+---
+
+## 三、用户接口
+
+### 7. 注册
+
+- 接口路径：`/api/user/register`
+- HTTP 方法：`POST`
+- 请求参数（JSON）：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| phone | 是 | string | 11 位手机号，`^1[3-9]\d{9}$` |
+| password | 是 | string | 6-20 位 |
+| nickname | 是 | string | 1-20 位 |
+
+请求示例：
+
+```json
+{ "phone": "13800001111", "password": "123456", "nickname": "新用户" }
+```
+
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "注册成功", "data": { "id": 9, "phone": "13800001111", "nickname": "新用户" } }
+```
+
+- 失败示例：`{ "code": 409, "msg": "该手机号已注册，请直接登录", "data": null }`
+- 修改时间：2026-12-10
+
+### 8. 登录
+
+- 接口路径：`/api/user/login`
+- HTTP 方法：`POST`
+- 请求参数（JSON）：`phone`（必填）、`password`（必填）
+- 请求示例：
+
+```json
+{ "phone": "13800000000", "password": "admin123" }
+```
+
+- 响应格式：
+
+```json
+{
+  "code": 0,
+  "msg": "登录成功",
+  "data": {
+    "token": "eyJ1aWQiOjEsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NzU2NDAwMDAwMH0.6f1c...",
+    "user": { "id": 1, "phone": "13800000000", "nickname": "管理员", "role": "admin", "created_at": "2026-10-31 14:26:40" }
+  }
+}
+```
+
+- 失败示例：`{ "code": 401, "msg": "密码不正确，请重新输入", "data": null }`（HTTP 200，前端按 msg 提示）
+- 修改时间：2026-12-10
+
+### 9. 个人资料
+
+- 接口路径：`/api/user/profile`
+- HTTP 方法：`GET`
+- 请求参数：无（需请求头 `Authorization: Bearer <token>`）
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "id": 2, "phone": "13900000000", "nickname": "测试用户", "role": "user", "created_at": "2026-12-04 14:26:40", "follows": 3 } }
+```
+
+- 未登录示例（HTTP 401）：`{ "code": 401, "msg": "未登录或登录已过期", "data": null }`
+- 修改时间：2026-12-10
+
+### 10. 退出登录
+
+- 接口路径：`/api/user/logout`
+- HTTP 方法：`POST`
+- 请求参数：无（需 token）
+- 响应格式：`{ "code": 0, "msg": "已退出登录", "data": {} }`
+- 说明：token 为无状态签名令牌，前端收到成功响应后清除 localStorage 中的 `cyr_token`、`cyr_user`
+- 修改时间：2026-12-10
+
+### 11. 我的追剧列表
+
+- 接口路径：`/api/user/favorites`
+- HTTP 方法：`GET`
+- 请求参数：无（需 token）
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "ok", "data": [ { "id": 1, "title": "美人余", "type": "电视剧", "poster": "images/card10.png", "score": 9.2, "episodes": "更新至 32 集" } ] }
+```
+
+- 修改时间：2026-12-10
+
+### 12. 追剧 / 取消追剧
+
+- 接口路径：`/api/user/favorites`
+- HTTP 方法：`POST`
+- 请求参数（JSON）：`videoId`（必填，int）
+- 请求示例：`{ "videoId": 5 }`
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "已加入追剧", "data": { "followed": true, "videoId": 5 } }
+```
+
+- 再次调用同一 videoId：`{ "code": 0, "msg": "已取消追剧", "data": { "followed": false, "videoId": 5 } }`
+- 修改时间：2026-12-10
+
+### 13. 取消追剧（RESTful）
+
+- 接口路径：`/api/user/favorites/:videoId`
+- HTTP 方法：`DELETE`
+- 请求参数：路径参数 `videoId`
+- 请求示例：`DELETE /api/user/favorites/5`
+- 响应格式：`{ "code": 0, "msg": "已取消追剧", "data": { "followed": false, "videoId": 5, "removed": 1 } }`
+- 修改时间：2026-12-10
+
+---
+
+## 四、后台管理接口（均需管理员 token）
+
+> 未携带 token：HTTP 401 `{"code":401,"msg":"未登录或登录已过期","data":null}`
+> 普通用户 token：HTTP 403 `{"code":403,"msg":"该账号没有管理员权限","data":null}`
+
+### 14. 后台视频列表
+
+- 接口路径：`/api/admin/videos`
+- HTTP 方法：`GET`
+- 请求参数：`page`（默认 1）、`size`（默认 10）、`kw`（可选，搜索标题 / 类型 / 简介 / 演员 / 标签）
+- 请求示例：`/api/admin/videos?page=1&size=10&kw=三体`
+- 响应格式：与前台列表一致，`data = { total, page, size, list }`
+- 修改时间：2026-12-10
+
+### 15. 新增视频
+
+- 接口路径：`/api/admin/videos`
+- HTTP 方法：`POST`
+- 请求参数（JSON）：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| title | 是 | string | 片名，≤60 字 |
+| type | 是 | string | 分类名 |
+| score | 否 | number | 0-10 |
+| year / region / episodes / rank | 否 | string | 年份 / 地区 / 集数 / 榜单文案 |
+| poster / hero | 否 | string | 如 `images/card1.png` |
+| description | 否 | string | 简介 |
+| cast / tags | 否 | array | 演员、标签数组（也接受逗号分隔字符串） |
+
+请求示例：
+
+```json
+{
+  "title": "新剧测试",
+  "type": "电视剧",
+  "score": 8.8,
+  "year": "2026",
+  "region": "中国大陆",
+  "episodes": "全 10 集",
+  "rank": "测试榜第1名",
+  "poster": "images/card1.png",
+  "description": "这是一条新增测试数据",
+  "cast": ["张三", "李四"],
+  "tags": ["测试", "接口"]
+}
+```
+
+- 响应格式：`{ "code": 0, "msg": "视频新增成功", "data": { "id": 13 } }`
+- 修改时间：2026-12-10
+
+### 16. 修改视频
+
+- 接口路径：`/api/admin/videos/:id`
+- HTTP 方法：`PUT`
+- 请求参数：路径 `id` + 同新增视频的 JSON 字段（全量覆盖）
+- 响应格式：`{ "code": 0, "msg": "视频修改成功", "data": { "id": 13 } }`
+- 修改时间：2026-12-10
+
+### 17. 删除视频
+
+- 接口路径：`/api/admin/videos/:id`
+- HTTP 方法：`DELETE`
+- 请求参数：路径 `id`
+- 响应格式：`{ "code": 0, "msg": "视频已删除", "data": { "id": 13 } }`
+- 修改时间：2026-12-10
+
+### 18. 后台分类列表
+
+- 接口路径：`/api/admin/categories`
+- HTTP 方法：`GET`
+- 请求参数：`page`（默认 1）、`size`（默认 10）、`kw`（可选，按名称搜索）
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "total": 8, "page": 1, "size": 10, "list": [ { "id": 1, "name": "电视剧", "sort": 1 } ] } }
+```
+
+- 修改时间：2026-12-10
+
+### 19. 新增分类
+
+- 接口路径：`/api/admin/categories`
+- HTTP 方法：`POST`
+- 请求参数（JSON）：`name`（必填，≤20 字，唯一）、`sort`（否，int）
+- 请求示例：`{ "name": "纪录片", "sort": 6 }`
+- 响应格式：`{ "code": 0, "msg": "分类新增成功", "data": { "id": 9 } }`
+- 重名示例：`{ "code": 409, "msg": "该分类名称已存在", "data": null }`
+- 修改时间：2026-12-10
+
+### 20. 修改分类
+
+- 接口路径：`/api/admin/categories/:id`
+- HTTP 方法：`PUT`
+- 请求参数：路径 `id` + `{ "name": "短剧", "sort": 7 }`
+- 响应格式：`{ "code": 0, "msg": "分类修改成功", "data": { "id": 7 } }`
+- 修改时间：2026-12-10
+
+### 21. 删除分类
+
+- 接口路径：`/api/admin/categories/:id`
+- HTTP 方法：`DELETE`
+- 请求参数：路径 `id`
+- 响应格式：`{ "code": 0, "msg": "分类已删除", "data": { "id": 9 } }`
+- 修改时间：2026-12-10
+
+### 22. 后台用户列表
+
+- 接口路径：`/api/admin/users`
+- HTTP 方法：`GET`
+- 请求参数：`page`（默认 1）、`size`（默认 10）、`kw`（可选，搜索手机号 / 昵称）
+- 响应格式：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 8,
+    "page": 1,
+    "size": 10,
+    "list": [
+      { "id": 2, "phone": "13900000000", "nickname": "测试用户", "role": "user", "created_at": "2026-12-04 14:26:40" }
+    ]
+  }
+}
+```
+
+- 修改时间：2026-12-10
+
+### 23. 修改用户
+
+- 接口路径：`/api/admin/users/:id`
+- HTTP 方法：`PUT`
+- 请求参数（JSON）：`nickname`（必填）、`role`（`user` / `admin`）
+- 请求示例：`{ "nickname": "测试用户", "role": "user" }`
+- 响应格式：`{ "code": 0, "msg": "用户信息已更新", "data": { "id": 2 } }`
+- 修改时间：2026-12-10
+
+### 24. 删除用户
+
+- 接口路径：`/api/admin/users/:id`
+- HTTP 方法：`DELETE`
+- 请求参数：路径 `id`
+- 响应格式：`{ "code": 0, "msg": "用户已删除", "data": { "id": 9 } }`
+- 失败示例：`{ "code": 400, "msg": "不能删除当前登录的管理员账号", "data": null }`
+- 修改时间：2026-12-10
+
+### 25. 仪表盘统计
+
+- 接口路径：`/api/admin/stat/overview`
+- HTTP 方法：`GET`
+- 请求参数：无
+- 响应格式（数字来自 SQL 统计，图表数据长度固定：分类数 / 近 7 天）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "videoCount": 12,
+    "userCount": 8,
+    "categoryCount": 8,
+    "favoriteCount": 13,
+    "typeStats": [
+      { "type": "电视剧", "count": 5 },
+      { "type": "动漫", "count": 2 }
+    ],
+    "weekNew": [
+      { "date": "2026-12-04", "count": 1 },
+      { "date": "2026-12-05", "count": 1 },
+      { "date": "2026-12-10", "count": 1 }
+    ]
+  }
+}
+```
+
+- 修改时间：2026-12-10
+
+---
+
+## 五、LLM 能力接口（问AI）
+
+### 26. 问AI（普通响应）
+
+- 接口路径：`/api/ai/chat`
+- HTTP 方法：`POST`
+- 请求参数（JSON）：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| messages | 是 | array | 对话数组，元素 `{ role: 'user' \| 'assistant', content: string }`，后端只取最近 10 条 |
+
+请求示例：
+
+```json
+{ "messages": [{ "role": "user", "content": "推荐几部电视剧" }] }
+```
+
+- 响应格式：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "reply": "给你挑了 3 部高分电视剧：\n\n· **三体**（电视剧，9.5 分）纳米科学家汪淼被卷入……\n\n· **美人余**（电视剧，9.2 分）江南小城的余姓绣娘……",
+    "mode": "local"
+  }
+}
+```
+
+- 说明：`mode = "model"` 表示已配置 `LLM_API_KEY` 并调用了真实大模型；`mode = "local"` 表示未配置密钥，使用数据库影视知识降级回答
+- 修改时间：2026-12-10
+
+### 27. 问AI（SSE 流式）
+
+- 接口路径：`/api/ai/chat/stream`
+- HTTP 方法：`POST`
+- 请求参数：同上（`messages`）
+- 响应格式：`Content-Type: text/event-stream`，逐片推送：
+
+```
+data: {"delta":"给你挑了"}
+data: {"delta":" 3 部高分"}
+data: {"delta":"电视剧："}
+data: {"done":true}
+```
+
+- 异常推送：`data: {"code":500,"msg":"模型服务异常：...","data":null}`
+- 修改时间：2026-12-10
+
+---
+
+## 六、错误码约定
+
+| code | 含义 | HTTP 状态 |
+| --- | --- | --- |
+| 0 | 成功 | 200 |
+| 400 | 参数校验失败 | 200（鉴权类为 401/403） |
+| 401 | 未登录 / token 失效 / 密码错误 | 401（登录失败为 200） |
+| 403 | 无管理员权限 | 403 |
+| 404 | 资源不存在 / 接口不存在 | 404 |
+| 409 | 唯一性冲突（手机号、分类名） | 200 |
+| 500 | 服务器内部错误 | 500 |
