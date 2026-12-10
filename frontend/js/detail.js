@@ -60,7 +60,11 @@
     if (scoreEl) scoreEl.textContent = CYR.fmtScore ? CYR.fmtScore(item.score) : item.score;
 
     var rankEl = $('#cyr_rank');
-    if (rankEl) rankEl.textContent = item.rank || '';
+    if (rankEl) {
+      var rankText = item.rank || '';
+      if (Number(item.status) === 0) rankText += (rankText ? ' · ' : '') + '未上架（仅管理员可见）';
+      rankEl.textContent = rankText;
+    }
 
     var metaEl = $('#cyr_meta');
     if (metaEl) {

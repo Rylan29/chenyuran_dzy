@@ -31,6 +31,18 @@ async function cyrAuthRequired(req, res, next) {
   }
 }
 
+/** 可选登录：有合法 token 就挂到 req.cyrUser，没有也放行（用于前台按角色展示内容） */
+async function cyrAuthOptional(req, res, next) {
+  const payload = cyrReadToken(cyrPickToken(req));
+  if (!payload) return next();
+  try {
+    req.cyrUser = await cyrUserModel.cyrFindById(payload.uid);
+  } catch (err) {
+    req.cyrUser = null;
+  }
+  return next();
+}
+
 /** 必须是管理员（后台接口统一使用） */
 function cyrAdminRequired(req, res, next) {
   cyrAuthRequired(req, res, function (err) {
@@ -42,4 +54,4 @@ function cyrAdminRequired(req, res, next) {
   });
 }
 
-module.exports = { cyrAuthRequired, cyrAdminRequired, cyrPickToken };
+module.exports = { cyrAuthRequired, cyrAuthOptional, cyrAdminRequired, cyrPickToken };

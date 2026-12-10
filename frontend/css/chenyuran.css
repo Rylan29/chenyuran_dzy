@@ -1650,3 +1650,86 @@ button.cyr_tag { cursor: pointer; }
   background: #ff6a00;
   color: #fff;
 }
+
+/* ============================================================
+   角色区分：管理员标识与管理员专区（普通用户不显示）
+   ============================================================ */
+.cyr_role-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #ffb266;
+  background: rgba(255, 106, 0, 0.16);
+  border: 1px solid rgba(255, 138, 61, 0.45);
+}
+
+.cyr_admin-zone {
+  margin: 14px 12px 4px;
+  padding: 16px 14px 14px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #2a1d16 0%, #1b1b1f 62%);
+  border: 1px solid rgba(255, 138, 61, 0.28);
+}
+.cyr_admin-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cyr_admin-zone-head h2 {
+  margin: 0;
+  font-size: 15px;
+  color: #ffd9b4;
+}
+.cyr_admin-zone-tag {
+  font-size: 11px;
+  color: #ff9a3c;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 106, 0, 0.14);
+}
+.cyr_admin-zone-desc {
+  margin: 10px 0 14px;
+  font-size: 12.5px;
+  line-height: 20px;
+  color: #b8b2ab;
+}
+.cyr_admin-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.cyr_admin-links a {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #fff;
+  text-decoration: none;
+  background: #3a2a20;
+  border: 1px solid rgba(255, 138, 61, 0.3);
+  transition: background 0.25s ease, transform 0.15s ease;
+}
+.cyr_admin-links a:active {
+  transform: scale(0.97);
+  background: #ff6a00;
+}
+
+/* 未上架内容角标（仅管理员可见） */
+.cyr_draft-tag {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: 14px;
+  color: #ffd9b4;
+  background: rgba(0, 0, 0, 0.66);
+  border: 1px solid rgba(255, 138, 61, 0.5);
+}

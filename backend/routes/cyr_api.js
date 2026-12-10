@@ -7,7 +7,7 @@
 
 const express = require('express');
 const { cyrWrap } = require('../utils/cyr_response');
-const { cyrAuthRequired, cyrAdminRequired } = require('../middlewares/cyr_auth');
+const { cyrAuthRequired, cyrAuthOptional, cyrAdminRequired } = require('../middlewares/cyr_auth');
 
 const cyrVideoController = require('../controllers/cyr_video_controller');
 const cyrUserController = require('../controllers/cyr_user_controller');
@@ -21,11 +21,11 @@ cyrRouter.get('/health', function (req, res) {
   res.json({ code: 0, msg: 'ok', data: { service: 'cyr-tencent-backend', time: new Date().toISOString() } });
 });
 
-/* ---------------- 前台内容（公开） ---------------- */
-cyrRouter.get('/videos/list', cyrWrap(cyrVideoController.cyrList));
-cyrRouter.get('/videos/detail', cyrWrap(cyrVideoController.cyrDetail));
-cyrRouter.get('/videos/search', cyrWrap(cyrVideoController.cyrSearch));
-cyrRouter.get('/videos/related', cyrWrap(cyrVideoController.cyrRelated));
+/* ---------------- 前台内容（公开，带 token 时管理员可看到未上架内容） ---------------- */
+cyrRouter.get('/videos/list', cyrAuthOptional, cyrWrap(cyrVideoController.cyrList));
+cyrRouter.get('/videos/detail', cyrAuthOptional, cyrWrap(cyrVideoController.cyrDetail));
+cyrRouter.get('/videos/search', cyrAuthOptional, cyrWrap(cyrVideoController.cyrSearch));
+cyrRouter.get('/videos/related', cyrAuthOptional, cyrWrap(cyrVideoController.cyrRelated));
 cyrRouter.get('/categories/list', cyrWrap(cyrVideoController.cyrCategories));
 
 /* ---------------- 用户（注册 / 登录公开） ---------------- */
@@ -39,11 +39,14 @@ cyrRouter.get('/user/favorites', cyrAuthRequired, cyrWrap(cyrUserController.cyrF
 cyrRouter.post('/user/favorites', cyrAuthRequired, cyrWrap(cyrUserController.cyrToggleFavorite));
 cyrRouter.delete('/user/favorites/:videoId', cyrAuthRequired, cyrWrap(cyrUserController.cyrUnfavorite));
 
-/* ---------------- 后台管理（需要管理员） ---------------- */
-cyrRouter.get('/admin/videos', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoList));
-cyrRouter.post('/admin/videos', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoCreate));
-cyrRouter.put('/admin/videos/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoUpdate));
-cyrRouter.delete('/admin/videos/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoRemove));
+/* ---------------- 后台管理 ---------------- */
+/* 视频管理：登录即可使用（普通用户登录后台只能管理视频），可看到未上架内容 */
+cyrRouter.get('/admin/videos', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoList));
+cyrRouter.post('/admin/videos', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoCreate));
+cyrRouter.put('/admin/videos/:id', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoUpdate));
+cyrRouter.delete('/admin/videos/:id', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoRemove));
+
+/* 分类与用户管理：仅管理员（普通用户 403） */
 
 cyrRouter.get('/admin/categories', cyrAdminRequired, cyrWrap(cyrAdminController.cyrCategoryList));
 cyrRouter.post('/admin/categories', cyrAdminRequired, cyrWrap(cyrAdminController.cyrCategoryCreate));

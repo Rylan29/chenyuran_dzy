@@ -69,12 +69,13 @@
         authRedirect: false
       }).then(function (data) {
         var user = data && data.user;
-        if (!user || user.role !== 'admin') {
+        if (!user) {
           A.clearSession();
-          throw new Error('该账号没有管理员权限');
+          throw new Error('登录结果异常，请稍后重试');
         }
         A.setSession(data.token, user);
-        window.location.replace('index.html');
+        /* 角色分级：管理员进仪表盘，普通用户只进视频管理 */
+        window.location.replace(user.role === 'admin' ? 'index.html' : 'videos.html');
       }).catch(function (err) {
         if (err && err.auth) return;
         cyr_showError(err && err.message ? err.message : '登录失败，请稍后再试');

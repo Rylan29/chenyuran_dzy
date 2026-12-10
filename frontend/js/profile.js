@@ -25,6 +25,8 @@
   var followEl = document.getElementById('cyr_stat_follow');
   var favEl = document.getElementById('cyr_stat_fav');
   var historyEl = document.getElementById('cyr_stat_history');
+  var roleBadge = document.getElementById('cyr_role_badge');
+  var adminZone = document.getElementById('cyr_admin_zone');
 
   var sessionSeq = 0;
   var followCount = 0;
@@ -68,6 +70,9 @@
     if (vipBox) vipBox.hidden = true;
     if (statsBox) statsBox.hidden = true;
     if (logoutBtn) logoutBtn.hidden = true;
+    /* 未登录时管理员标识与专区一律隐藏 */
+    if (roleBadge) roleBadge.hidden = true;
+    if (adminZone) adminZone.hidden = true;
     applyCounts();
   }
 
@@ -82,6 +87,11 @@
     if (nicknameEl) nicknameEl.textContent = profile.nickname || '腾讯视频用户';
     if (phoneEl) phoneEl.textContent = maskPhone(profile.phone);
     if (avatarBox) avatarBox.textContent = initial(profile.nickname);
+
+    /* 角色区分：只有管理员看到标识与后台专区，普通用户看不到 */
+    var isAdmin = profile.role === 'admin';
+    if (roleBadge) roleBadge.hidden = !isAdmin;
+    if (adminZone) adminZone.hidden = !isAdmin;
   }
 
   function isLoggedIn() {

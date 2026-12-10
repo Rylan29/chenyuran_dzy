@@ -40,6 +40,7 @@ const cyrTables = [
     tag_list TEXT COMMENT '标签数组 JSON',
     rank_text VARCHAR(40) DEFAULT '' COMMENT '榜单文案',
     play_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '播放量',
+    status TINYINT NOT NULL DEFAULT 1 COMMENT '1 已上架 / 0 未上架（仅管理员可见）',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '入库时间',
     PRIMARY KEY (id),
     KEY cyr_idx_video_type (type),
@@ -189,16 +190,19 @@ async function cyrSeed(conn) {
   /* 视频 */
   const [videoRows] = await conn.query('SELECT COUNT(*) AS total FROM cyr_video');
   if (!videoRows[0].total) {
+    const cyrDraftTitles = ['蒸蒸日上', '风生水起'];
     for (const video of cyrVideos) {
+      const status = cyrDraftTitles.indexOf(video.title) !== -1 ? 0 : 1;
       await conn.query(
         'INSERT INTO cyr_video (title, type, poster, hero, score, `year`, region, episodes, ' +
-        'description, cast_list, tag_list, rank_text, play_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'description, cast_list, tag_list, rank_text, play_count, status) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [video.title, video.type, video.poster, video.poster, video.score, video.year, video.region,
           video.episodes, video.description, JSON.stringify(video.cast), JSON.stringify(video.tags),
-          video.rank, Math.floor(Math.random() * 900000) + 100000]
+          video.rank, Math.floor(Math.random() * 900000) + 100000, status]
       );
     }
-    console.log('[初始化] 写入视频 %s 条', cyrVideos.length);
+    console.log('[初始化] 写入视频 %s 条（其中 2 条为未上架，仅管理员可见）', cyrVideos.length);
   }
 
   /* 用户 */

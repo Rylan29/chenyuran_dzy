@@ -125,11 +125,14 @@
     if (!item) return '';
     var url = 'detail.html?id=' + encodeURIComponent(item.id);
     var score = CYR.fmtScore(item.score);
+    /* 未上架内容只有管理员能拿到，这里加角标方便管理员识别 */
+    var draft = Number(item.status) === 0 ? '<span class="cyr_draft-tag">未上架</span>' : '';
 
     if (variant === 'list') {
       return '' +
         '<a class="cyr_list-item" href="' + url + '">' +
           '<div class="cyr_poster">' +
+            draft +
             '<img src="' + CYR.esc(item.poster) + '" alt="' + CYR.esc(item.title) + '" loading="lazy">' +
             '<span class="cyr_score-tag">' + score + '</span>' +
           '</div>' +
@@ -142,6 +145,7 @@
       return '' +
         '<a class="cyr_rel" href="' + url + '">' +
           '<div class="cyr_rel-poster">' +
+            draft +
             '<img src="' + CYR.esc(item.poster) + '" alt="' + CYR.esc(item.title) + '" loading="lazy">' +
           '</div>' +
           '<h3>' + CYR.esc(item.title) + '</h3>' +
@@ -153,6 +157,7 @@
     return '' +
       '<a class="cyr_card" href="' + url + '">' +
         '<div class="cyr_card-img">' +
+          draft +
           '<img src="' + CYR.esc(item.poster) + '" alt="' + CYR.esc(item.title) + '" loading="lazy">' +
           '<span class="cyr_card-more">⋯</span>' +
         '</div>' +

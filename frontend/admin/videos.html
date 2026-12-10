@@ -47,6 +47,7 @@
                 <th>年份</th>
                 <th>地区</th>
                 <th>集数</th>
+                <th>状态</th>
                 <th>操作</th>
               </tr>
             </thead>
@@ -100,6 +101,14 @@
           <label class="cyr_form-item" for="cyr_video_episodes">
             <span>集数</span>
             <input class="cyr_input" id="cyr_video_episodes" type="text" maxlength="30" placeholder="如 全 40 集">
+          </label>
+
+          <label class="cyr_form-item" for="cyr_video_status">
+            <span>上架状态</span>
+            <select class="cyr_input" id="cyr_video_status">
+              <option value="1">已上架（所有人可见）</option>
+              <option value="0">未上架（仅管理员可见）</option>
+            </select>
           </label>
 
           <label class="cyr_form-item" for="cyr_video_rank">

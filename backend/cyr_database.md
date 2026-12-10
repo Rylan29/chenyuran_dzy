@@ -299,3 +299,32 @@ SELECT DATE(created_at) d, COUNT(*) FROM cyr_user
 - 登录 token 为服务端 HMAC-SHA256 签名的无状态令牌（7 天有效），前端存 localStorage，请求携带 `Authorization: Bearer <token>`。
 - 后台接口统一鉴权：未登录返回 401，非管理员返回 403。
 - 内容图片全部位于 `frontend/images/`，路径以 `images/` 开头，随源码提交。
+
+
+---
+
+## 七、2026-12-10 追加：内容上架状态字段（管理员 / 普通用户可见内容区分）
+
+> 需求：管理员能看到未上架内容，游客与普通用户只能看到已上架内容。按执行顺序追加以下 SQL（已执行）。
+
+```sql
+-- 1. 视频表增加上架状态字段，默认 1（已上架）
+ALTER TABLE `cyr_video`
+  ADD COLUMN `status` TINYINT NOT NULL DEFAULT 1 COMMENT '1 已上架 / 0 未上架（仅管理员可见）' AFTER `play_count`;
+
+-- 2. 把两条内容设为未上架，用于演示角色差异
+UPDATE `cyr_video` SET `status` = 0 WHERE `id` IN (7, 9);
+```
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| status | tinyint | NOT NULL DEFAULT 1 | 1 已上架（所有人可见），0 未上架（仅管理员可见） |
+
+- 新机器执行 `npm run initdb` 时会直接创建带 `status` 字段的表，并把「蒸蒸日上」「风生水起」两条写成 `status = 0`。
+- 验证查询：
+
+```sql
+SELECT status, COUNT(*) FROM cyr_video GROUP BY status;  -- 1 => 10 条，0 => 2 条
+```
+
+- 修改时间：2026-12-10

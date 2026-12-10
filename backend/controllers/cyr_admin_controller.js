@@ -43,19 +43,21 @@ function cyrReadVideoForm(body) {
       description: String(body.description || body.desc || '').trim(),
       cast: cyrToArray(body.cast),
       tags: cyrToArray(body.tags),
-      rank: String(body.rank || '').trim()
+      rank: String(body.rank || '').trim(),
+      status: Number(body.status) === 0 ? 0 : 1
     }
   };
 }
 
 /* ===================== 视频管理 ===================== */
 
-/** GET /api/admin/videos?page=1&size=10&kw= */
+/** GET /api/admin/videos?page=1&size=10&kw= （后台列表始终包含未上架内容） */
 async function cyrVideoList(req, res) {
   const data = await cyrVideoModel.cyrFindPage({
     page: req.query.page,
     size: req.query.size,
-    kw: req.query.kw
+    kw: req.query.kw,
+    includeDraft: true
   });
   return cyrOk(res, data);
 }

@@ -58,14 +58,21 @@
 
   /* ---------------------- 进入页面守卫 ----------------------
      本脚本在 <head> 中同步执行：无 token 时在页面渲染前就跳转，
-     避免管理页内容闪现。 */
+     避免管理页内容闪现。普通用户只能进入视频管理，其余页面重定向。 */
+  var CYR_ADMIN_ONLY_PAGES = ['dashboard', 'categories', 'users'];
+
   if (PAGE === 'login') {
     var cyr_loginUser = cyr_getUser();
-    if (cyr_getToken() && cyr_loginUser && cyr_loginUser.role === 'admin') {
-      window.location.replace('../admin/index.html');
+    if (cyr_getToken() && cyr_loginUser) {
+      window.location.replace(cyr_loginUser.role === 'admin' ? 'index.html' : 'videos.html');
     }
   } else if (PAGE && !cyr_getToken()) {
     window.location.replace(LOGIN_URL);
+  } else if (PAGE && CYR_ADMIN_ONLY_PAGES.indexOf(PAGE) !== -1) {
+    var cyr_roleUser = cyr_getUser() || {};
+    if (cyr_roleUser.role !== 'admin') {
+      window.location.replace('videos.html');
+    }
   }
 
   /* ---------------------- 接口地址与请求 ---------------------- */
@@ -293,9 +300,14 @@
     var topbar = document.getElementById('cyr_topbar');
     var user = cyr_getUser() || {};
     var nickname = user.nickname || '管理员';
+    var isAdmin = user.role === 'admin';
+    /* 角色分级：普通用户只保留视频管理菜单 */
+    var navItems = CYR_NAV.filter(function (item) {
+      return isAdmin || item.key === 'videos';
+    });
 
     if (sidebar) {
-      var navHtml = CYR_NAV.map(function (item) {
+      var navHtml = navItems.map(function (item) {
         return '<a class="cyr_nav-link' + (item.key === PAGE ? ' is-active' : '') + '" href="' + item.href + '">'
           + '<span class="cyr_nav-icon">' + cyr_icon(item.icon) + '</span>'
           + '<span class="cyr_nav-label">' + cyr_escapeHtml(item.label) + '</span>'
@@ -327,7 +339,7 @@
         + '<div class="cyr_topbar-user">'
         + '<span class="cyr_avatar">' + cyr_escapeHtml(nickname.slice(0, 1)) + '</span>'
         + '<span class="cyr_topbar-name">' + cyr_escapeHtml(nickname) + '</span>'
-        + '<span class="cyr_badge-role">管理员</span>'
+        + '<span class="cyr_badge-role">' + (isAdmin ? '管理员' : '视频编辑') + '</span>'
         + '</div>';
     }
   }

@@ -8,7 +8,7 @@
 const { cyrQuery } = require('../config/cyr_db');
 
 const cyrColumns = 'id, title, type, poster, hero, score, `year`, region, episodes, ' +
-  'description, cast_list, tag_list, rank_text, play_count, created_at';
+  'description, cast_list, tag_list, rank_text, play_count, status, created_at';
 
 /** 数据库行 -> 接口对象（cast / tags 解析为数组，并补充 desc 兼容字段） */
 function cyrMapVideo(row) {
@@ -33,11 +33,13 @@ function cyrMapVideo(row) {
     tags: Array.isArray(tags) ? tags : [],
     rank: row.rank_text || '',
     playCount: Number(row.play_count || 0),
+    status: row.status === undefined || row.status === null ? 1 : Number(row.status),
     createdAt: row.created_at || ''
   };
 }
 
-/** 分页 + 类型筛选 + 关键词，返回 { total, page, size, list } */
+/** 分页 + 类型筛选 + 关键词，返回 { total, page, size, list }
+ *  includeDraft = true 时（管理员）可看到未上架内容 status = 0 */
 async function cyrFindPage(options) {
   const page = Math.max(1, parseInt(options.page, 10) || 1);
   const size = Math.min(60, Math.max(1, parseInt(options.size, 10) || 12));
@@ -45,6 +47,7 @@ async function cyrFindPage(options) {
   const params = [];
   const where = [];
 
+  if (!options.includeDraft) where.push('status = 1');
   if (options.type && options.type !== '推荐') {
     where.push('type = ?');
     params.push(options.type);
@@ -77,16 +80,19 @@ async function cyrFindById(id) {
 }
 
 /** 同类型相关推荐，不足时用其他高分内容补齐 */
-async function cyrFindRelated(id, type, limit) {
+async function cyrFindRelated(id, type, limit, includeDraft) {
   const max = Math.min(12, Math.max(1, parseInt(limit, 10) || 8));
+  const statusSql = includeDraft ? '' : ' AND status = 1';
   const same = await cyrQuery(
-    'SELECT ' + cyrColumns + ' FROM cyr_video WHERE type = ? AND id <> ? ORDER BY score DESC LIMIT ?',
+    'SELECT ' + cyrColumns + ' FROM cyr_video WHERE type = ? AND id <> ?' + statusSql +
+    ' ORDER BY score DESC LIMIT ?',
     [type, id, max]
   );
   const list = same.map(cyrMapVideo);
   if (list.length < max) {
     const rest = await cyrQuery(
-      'SELECT ' + cyrColumns + ' FROM cyr_video WHERE id <> ? ORDER BY score DESC LIMIT ?',
+      'SELECT ' + cyrColumns + ' FROM cyr_video WHERE id <> ?' + statusSql +
+      ' ORDER BY score DESC LIMIT ?',
       [id, max]
     );
     rest.map(cyrMapVideo).forEach(function (item) {
@@ -101,12 +107,13 @@ async function cyrFindRelated(id, type, limit) {
 /** 新增 */
 async function cyrCreate(data) {
   const sql = 'INSERT INTO cyr_video ' +
-    '(title, type, poster, hero, score, `year`, region, episodes, description, cast_list, tag_list, rank_text) ' +
-    'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+    '(title, type, poster, hero, score, `year`, region, episodes, description, cast_list, tag_list, rank_text, status) ' +
+    'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
   const rows = await cyrQuery(sql, [
     data.title, data.type, data.poster || '', data.hero || '', data.score || 0,
     data.year || '', data.region || '', data.episodes || '', data.description || '',
-    JSON.stringify(data.cast || []), JSON.stringify(data.tags || []), data.rank || ''
+    JSON.stringify(data.cast || []), JSON.stringify(data.tags || []), data.rank || '',
+    data.status === 0 ? 0 : 1
   ]);
   return rows.insertId;
 }
@@ -114,12 +121,13 @@ async function cyrCreate(data) {
 /** 修改 */
 async function cyrUpdate(id, data) {
   const sql = 'UPDATE cyr_video SET title = ?, type = ?, poster = ?, hero = ?, score = ?, ' +
-    '`year` = ?, region = ?, episodes = ?, description = ?, cast_list = ?, tag_list = ?, rank_text = ? ' +
-    'WHERE id = ?';
+    '`year` = ?, region = ?, episodes = ?, description = ?, cast_list = ?, tag_list = ?, rank_text = ?, ' +
+    'status = ? WHERE id = ?';
   const rows = await cyrQuery(sql, [
     data.title, data.type, data.poster || '', data.hero || '', data.score || 0,
     data.year || '', data.region || '', data.episodes || '', data.description || '',
-    JSON.stringify(data.cast || []), JSON.stringify(data.tags || []), data.rank || '', id
+    JSON.stringify(data.cast || []), JSON.stringify(data.tags || []), data.rank || '',
+    data.status === 0 ? 0 : 1, id
   ]);
   return rows.affectedRows;
 }
@@ -140,8 +148,7 @@ async function cyrCountAll() {
 async function cyrTypeStats() {
   const rows = await cyrQuery(
     'SELECT type, COUNT(*) AS count FROM cyr_video GROUP BY type ORDER BY count DESC, type ASC'
-  );
-  return rows.map(function (row) {
+  );  return rows.map(function (row) {
     return { type: row.type, count: Number(row.count) };
   });
 }

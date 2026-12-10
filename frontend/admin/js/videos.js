@@ -102,6 +102,13 @@
         { key: 'episodes' },
         {
           render: function (video) {
+            return Number(video.status) === 0
+              ? '<span class="cyr_type-badge" style="color:#c0392b;border-color:#e2b1aa;background:#fdecea">未上架</span>'
+              : '<span class="cyr_type-badge" style="color:#1e8e3e;border-color:#b7dfc4;background:#eaf7ee">已上架</span>';
+          }
+        },
+        {
+          render: function (video) {
             return '<div class="cyr_row-actions">'
               + '<button class="cyr_btn cyr_btn-sm" type="button" data-edit="' + A.escapeHtml(video.id) + '">编辑</button>'
               + '<button class="cyr_btn cyr_btn-sm cyr_btn-danger" type="button" data-delete="' + A.escapeHtml(video.id) + '">删除</button>'
@@ -159,6 +166,8 @@
       cyr_el('cyr_video_desc').value = video.description || video.desc || '';
       cyr_el('cyr_video_cast').value = (video.cast || []).join(', ');
       cyr_el('cyr_video_tags').value = (video.tags || []).join(', ');
+      var statusSelect = cyr_el('cyr_video_status');
+      if (statusSelect) statusSelect.value = Number(video.status) === 0 ? '0' : '1';
       if (modalTitle) modalTitle.textContent = '编辑视频';
       A.openModal(MODAL);
     }
@@ -192,7 +201,8 @@
         hero: cyr_value('cyr_video_hero'),
         description: cyr_value('cyr_video_desc'),
         cast: cyr_splitList(cyr_value('cyr_video_cast')),
-        tags: cyr_splitList(cyr_value('cyr_video_tags'))
+        tags: cyr_splitList(cyr_value('cyr_video_tags')),
+        status: cyr_value('cyr_video_status') === '0' ? 0 : 1
       };
 
       var submitBtn = form.querySelector('button[type="submit"]');
