@@ -227,3 +227,25 @@
 > 改为一样的颜色不要太突兀了。
 - 关键响应：重写 frontend/css/profile.css 为深色皮肤——页面底色与首页一致（#000），卡片改为 #141416 + 5% 白描边，分割线统一 rgba(255,255,255,0.06~0.08)，图标与正文降为灰阶；管理员专区不再使用橙色渐变，只用淡描边区分；「未上架」标签、VIP 标记、免费领卡图标改为低饱和金色；TabBar 恢复默认深色（去掉之前的白底覆盖），只保留登录按钮一处橙色作为主操作。结构与文案未变。
 - 验证结果：profile.html 只引用 chenyuran.css + profile.css，未改动 HTML 与 JS；深色覆盖全部作用于 body[data-page="profile"]，不影响其它页面。
+
+## 2026-12-10 17:00:00 | 观看历史做成参考图样式并同步最新数据
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 帮我做观看历史像图片一样，用我给你的图片；这些要同步最新的数据。（附 8 张参考图）
+- 关键响应：（执行中）
+- 验证结果：（执行中）
+
+## 2026-12-10 17:40:00 | 观看历史页 + 后端同步（完成记录）
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 帮我做观看历史像图片一样，用我给你的图片；这些要同步最新的数据。（附 8 张参考图）
+- 关键响应：
+  1. 数据库新增 `cyr_history`（id / user_id / video_id / episode / progress / updated_at，唯一键 user_id+video_id，级联外键），写入 10 条测试数据，并已执行 `npm run initdb`。
+  2. 后端新增 4 个接口：`GET /api/user/history`、`POST /api/user/history`（同一条记录用 ON DUPLICATE KEY UPDATE 覆盖最新集数与进度）、`DELETE /api/user/history/:videoId`、`DELETE /api/user/history`；`GET /api/user/profile` 增加 `histories` 条数。
+  3. 新建 `frontend/history.html`、`frontend/css/history.css`、`frontend/js/history.js`：顶栏「观看历史 / 猜你在追 + 编辑」、类型筛选胶囊、今天·昨天·更早分组、横图列表（独播 / VIP 角标、全N集角标、第N集·观看至N%）、编辑删除与清空全部，配色沿用全站深色。
+  4. `detail.js` 打开详情页与切换选集时，登录状态下自动 POST 最新观看记录；`profile.js` 的观看历史与条数改为读取后端接口，「查看全部」指向 `history.html`；`index.html` 频道栏新增观看历史入口。
+- 验证结果：
+  - 接口：`GET /api/user/history` 返回 3 条（美人余 第12集 33%、斗破苍穹年番 第215集 已看完、现在就出发4 第9期 17%）；`POST` 指定进度 42 与省略进度自增到 50 均成功；`DELETE /api/user/history/5` 返回 removed=1；`GET /api/user/profile` 返回 histories=3。
+  - 页面：浏览器打开 `http://127.0.0.1:8325/history.html`，渲染出 7 个筛选胶囊、今天 / 昨天 两个分组、3 条 132×74 横图记录，文案与参考图一致。

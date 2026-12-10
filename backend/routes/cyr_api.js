@@ -39,6 +39,12 @@ cyrRouter.get('/user/favorites', cyrAuthRequired, cyrWrap(cyrUserController.cyrF
 cyrRouter.post('/user/favorites', cyrAuthRequired, cyrWrap(cyrUserController.cyrToggleFavorite));
 cyrRouter.delete('/user/favorites/:videoId', cyrAuthRequired, cyrWrap(cyrUserController.cyrUnfavorite));
 
+/* 观看历史：登录后跨设备同步最新进度 */
+cyrRouter.get('/user/history', cyrAuthRequired, cyrWrap(cyrUserController.cyrHistoryList));
+cyrRouter.post('/user/history', cyrAuthRequired, cyrWrap(cyrUserController.cyrHistorySave));
+cyrRouter.delete('/user/history', cyrAuthRequired, cyrWrap(cyrUserController.cyrHistoryClear));
+cyrRouter.delete('/user/history/:videoId', cyrAuthRequired, cyrWrap(cyrUserController.cyrHistoryRemove));
+
 /* ---------------- 后台管理 ---------------- */
 /* 视频管理：登录即可使用（普通用户登录后台只能管理视频），可看到未上架内容 */
 cyrRouter.get('/admin/videos', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoList));

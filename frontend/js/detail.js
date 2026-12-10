@@ -62,6 +62,27 @@
     /* 写入观看历史，个人中心「观看历史」读取展示 */
     if (typeof CYR.pushHistory === 'function') CYR.pushHistory(item);
 
+    /* ---------- 观看历史同步后端（登录后跨设备保留最新进度） ---------- */
+    function cyrDefaultEpisode() {
+      var text = String(item.episodes || '');
+      if (text.indexOf('分钟') !== -1) return '正片';
+      if (text.indexOf('期') !== -1) return '第1期';
+      return '第01集';
+    }
+
+    function cyrSyncHistory(episode, progress) {
+      if (!(CYR.isLoggedIn && CYR.isLoggedIn()) || typeof CYR.api !== 'function') return;
+      var body = { videoId: Number(item.id), episode: episode || cyrDefaultEpisode() };
+      if (typeof progress === 'number') body.progress = progress;
+      CYR.api('/api/user/history', { method: 'POST', body: body }).then(function (data) {
+        console.log('[详情页] 观看历史已同步：', data);
+      }).catch(function (err) {
+        console.warn('[详情页] 观看历史同步失败：', err);
+      });
+    }
+
+    cyrSyncHistory();
+
     var rankEl = $('#cyr_rank');
     if (rankEl) {
       var rankText = item.rank || '';
@@ -153,6 +174,7 @@
         btn.classList.add('is-active');
         var ep = btn.getAttribute('data-ep');
         CYR.toast(ep === '1' && episodes.indexOf('分钟') !== -1 ? '正在播放正片' : '切换到第 ' + ep + ' 集');
+        cyrSyncHistory(ep === '1' && episodes.indexOf('分钟') !== -1 ? '正片' : '第' + ep + '集');
       });
     }
 

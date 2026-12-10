@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    姓名：陈禹燃 | 学号：24001010325 |
+    时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·观看历史页
+    功能简介：按参考截图还原「观看历史」页：顶部返回 / 观看历史·猜你在追 切换 / 编辑，
+              类型筛选胶囊、按今天·昨天·更早分组的横图列表（独播·VIP 角标、
+              全N集角标、第N集·观看至N% 与 本机 时间），
+              支持编辑模式删除单条与清空全部；数据优先读取后端接口实时同步，
+              未登录时回退到本地 cyr_history。
+  -->
+  <title>观看历史|24001010325 陈禹燃</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/chenyuran.css">
+  <link rel="stylesheet" href="css/history.css">
+</head>
+<body data-page="history">
+
+<div class="cyr_app cyr_hs-app">
+
+  <!-- ===================== 顶部栏 ===================== -->
+  <header class="cyr_topbar cyr_hs-topbar">
+    <button class="cyr_icon-btn" type="button" aria-label="返回" data-back>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="cyr_hs-tabs" id="cyr_hs_tabs">
+      <button class="cyr_hs-tab is-active" type="button" data-tab="history">观看历史</button>
+      <button class="cyr_hs-tab" type="button" data-tab="follow">猜你在追</button>
+    </div>
+    <button class="cyr_hs-edit" type="button" id="cyr_hs_edit">编辑</button>
+  </header>
+
+  <!-- ===================== 类型筛选 ===================== -->
+  <nav class="cyr_tabs cyr_hs-filters" id="cyr_hs_filters">
+    <a href="javascript:;" class="cyr_tab-item is-active" data-type="全部">全部</a>
+    <a href="javascript:;" class="cyr_tab-item" data-type="电视剧">电视剧</a>
+    <a href="javascript:;" class="cyr_tab-item" data-type="电影">电影</a>
+    <a href="javascript:;" class="cyr_tab-item" data-type="综艺">综艺</a>
+    <a href="javascript:;" class="cyr_tab-item" data-type="动漫">动漫</a>
+    <a href="javascript:;" class="cyr_tab-item" data-type="少儿">少儿</a>
+    <a href="javascript:;" class="cyr_tab-item" data-type="纪录片">纪录片</a>
+  </nav>
+
+  <!-- ===================== 记录列表 ===================== -->
+  <section class="cyr_hs-list" id="cyr_hs_list"></section>
+
+  <!-- ===================== 空状态 ===================== -->
+  <div class="cyr_hs-empty" id="cyr_hs_empty" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.9"/></svg>
+    <p id="cyr_hs_empty_text">还没有观看记录，去首页挑一部开始吧</p>
+  </div>
+
+  <!-- ===================== 编辑工具条 ===================== -->
+  <div class="cyr_hs-editbar" id="cyr_hs_editbar" hidden>
+    <span id="cyr_hs_count">共 0 条记录</span>
+    <button type="button" id="cyr_hs_clear">清空全部</button>
+  </div>
+
+  <!-- ===================== 底部 TabBar ===================== -->
+  <nav class="cyr_tabbar">
+    <a href="index.html" class="cyr_tabbar-item" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+      <span>首页</span>
+    </a>
+    <a href="list.html?type=推荐" class="cyr_tabbar-item" data-tab="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="5" width="11" height="14" rx="2"/>
+        <path d="M17.5 8.5l3.5 2.6-3.5 2.6z"/>
+      </svg>
+      <span>短剧</span>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="vip" data-toast="会员专区开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l7 16 7-16"/></svg>
+      <span>会员专区</span>
+      <i class="cyr_tabbar-dot"></i>
+    </a>
+    <a href="javascript:;" class="cyr_tabbar-item" data-tab="shop" data-toast="好物商城开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2z"/>
+        <path d="M9 8a3 3 0 016 0"/>
+      </svg>
+      <span>好物</span>
+    </a>
+    <a href="profile.html" class="cyr_tabbar-item" data-tab="user">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>个人中心</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/chenyuran.js"></script>
+<script src="js/history.js"></script>
+</body>
+</html>

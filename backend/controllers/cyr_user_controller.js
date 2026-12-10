@@ -1,7 +1,7 @@
 /**
  * 姓名：陈禹燃 | 学号：24001010325 |
  * 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
- * 功能：用户接口 —— 注册、登录、个人资料、退出登录、追剧（收藏）
+ * 功能：用户接口 —— 注册、登录、个人资料、退出登录、追剧（收藏）、观看历史
  */
 'use strict';
 
@@ -64,8 +64,9 @@ async function cyrLogin(req, res) {
 async function cyrProfile(req, res) {
   const user = req.cyrUser;
   const follows = await cyrUserModel.cyrCountUserFavorites(user.id);
-  console.log('[接口] 个人资料 id=%s 追剧=%s', user.id, follows);
-  return cyrOk(res, Object.assign({}, user, { follows: follows }));
+  const histories = await cyrUserModel.cyrCountHistory(user.id);
+  console.log('[接口] 个人资料 id=%s 追剧=%s 历史=%s', user.id, follows, histories);
+  return cyrOk(res, Object.assign({}, user, { follows: follows, histories: histories }));
 }
 
 /** POST /api/user/logout —— token 为无状态签名，前端清除本地登录态即可 */
@@ -110,6 +111,61 @@ async function cyrUnfavorite(req, res) {
   return cyrOk(res, { followed: false, videoId: videoId, removed: affected }, '已取消追剧');
 }
 
+/* ---------------------- 观看历史 ---------------------- */
+
+/** GET /api/user/history —— 需要登录，返回观看历史（含视频信息） */
+async function cyrHistoryList(req, res) {
+  const list = await cyrUserModel.cyrListHistory(req.cyrUser.id);
+  console.log('[接口] 观看历史 id=%s 共 %s 条', req.cyrUser.id, list.length);
+  return cyrOk(res, list);
+}
+
+/** POST /api/user/history  body: { videoId, episode, progress }
+ *  progress 省略时自动在当前进度上前进 8%（新记录从 3% 开始），用于模拟继续观看 */
+async function cyrHistorySave(req, res) {
+  const userId = req.cyrUser.id;
+  const videoId = parseInt(req.body.videoId, 10);
+  if (!videoId) return cyrFail(res, 400, '缺少合法的 videoId');
+
+  const video = await cyrVideoModel.cyrFindById(videoId);
+  if (!video) return cyrFail(res, 404, '内容不存在或已下架');
+
+  const exist = await cyrUserModel.cyrFindHistory(userId, videoId);
+  const episode = String(req.body.episode || '').trim().slice(0, 30) ||
+    (exist && exist.episode) || '第01集';
+
+  let progress;
+  const rawProgress = req.body.progress;
+  if (rawProgress === undefined || rawProgress === null || rawProgress === '') {
+    progress = exist ? Math.min(100, Number(exist.progress || 0) + 8) : 3;
+  } else {
+    const parsed = parseInt(rawProgress, 10);
+    if (Number.isNaN(parsed)) return cyrFail(res, 400, '观看进度需为 0-100 的数字');
+    progress = Math.min(100, Math.max(0, parsed));
+  }
+
+  const record = await cyrUserModel.cyrSaveHistory(userId, videoId, episode, progress);
+  console.log('[接口] 记录观看历史 user=%s video=%s %s %s%%', userId, videoId, episode, progress);
+  return cyrOk(res, record, '观看记录已同步');
+}
+
+/** DELETE /api/user/history/:videoId —— 删除单条记录 */
+async function cyrHistoryRemove(req, res) {
+  const videoId = parseInt(req.params.videoId, 10);
+  if (!videoId) return cyrFail(res, 400, '缺少合法的 videoId');
+
+  const affected = await cyrUserModel.cyrRemoveHistory(req.cyrUser.id, videoId);
+  console.log('[接口] 删除观看历史 user=%s video=%s', req.cyrUser.id, videoId);
+  return cyrOk(res, { videoId: videoId, removed: affected }, '已删除该记录');
+}
+
+/** DELETE /api/user/history —— 清空全部记录 */
+async function cyrHistoryClear(req, res) {
+  const affected = await cyrUserModel.cyrClearHistory(req.cyrUser.id);
+  console.log('[接口] 清空观看历史 user=%s 共 %s 条', req.cyrUser.id, affected);
+  return cyrOk(res, { removed: affected }, '观看历史已清空');
+}
+
 module.exports = {
   cyrRegister,
   cyrLogin,
@@ -117,5 +173,9 @@ module.exports = {
   cyrLogout,
   cyrFavorites,
   cyrToggleFavorite,
-  cyrUnfavorite
+  cyrUnfavorite,
+  cyrHistoryList,
+  cyrHistorySave,
+  cyrHistoryRemove,
+  cyrHistoryClear
 };

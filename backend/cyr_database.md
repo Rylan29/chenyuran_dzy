@@ -328,3 +328,62 @@ SELECT status, COUNT(*) FROM cyr_video GROUP BY status;  -- 1 => 10 条，0 => 2
 ```
 
 - 修改时间：2026-12-10
+
+---
+
+## 八、2026-12-10 追加：观看历史表 cyr_history（与后端同步最新进度）
+
+> 需求：观看历史页展示真实数据，登录后跨设备同步最新观看进度。新建表并写入 10 条测试数据（已执行）。
+
+```sql
+-- 1. 新建观看历史表：同一用户同一内容只保留一条，重复观看更新进度与时间
+CREATE TABLE IF NOT EXISTS `cyr_history` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '观看历史主键',
+  `user_id` INT UNSIGNED NOT NULL COMMENT '用户 id',
+  `video_id` INT UNSIGNED NOT NULL COMMENT '视频 id',
+  `episode` VARCHAR(30) NOT NULL DEFAULT '第01集' COMMENT '观看集数文案',
+  `progress` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '观看进度百分比 0-100',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '最近观看时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cyr_uk_history` (`user_id`, `video_id`),
+  KEY `cyr_idx_history_user` (`user_id`),
+  KEY `cyr_idx_history_video` (`video_id`),
+  CONSTRAINT `cyr_fk_history_user` FOREIGN KEY (`user_id`) REFERENCES `cyr_user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `cyr_fk_history_video` FOREIGN KEY (`video_id`) REFERENCES `cyr_video` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户观看历史表';
+
+-- 2. 测试数据（10 条，覆盖 7 个用户，时间从 2 小时前到 80 小时前，便于展示今天 / 昨天 / 更早分组）
+INSERT INTO `cyr_history` (`user_id`, `video_id`, `episode`, `progress`, `updated_at`) VALUES
+(2, 1,  '第12集',  33,  DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(2, 3,  '第215集', 100, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+(2, 2,  '第9期',   17,  DATE_SUB(NOW(), INTERVAL 26 HOUR)),
+(3, 10, '第4集',   4,   DATE_SUB(NOW(), INTERVAL 30 HOUR)),
+(3, 11, '第3集',   1,   DATE_SUB(NOW(), INTERVAL 30 HOUR)),
+(4, 5,  '正片',    91,  DATE_SUB(NOW(), INTERVAL 31 HOUR)),
+(5, 6,  '正片',    96,  DATE_SUB(NOW(), INTERVAL 32 HOUR)),
+(6, 11, '第20集',  62,  DATE_SUB(NOW(), INTERVAL 50 HOUR)),
+(7, 4,  '第8集',   45,  DATE_SUB(NOW(), INTERVAL 52 HOUR)),
+(8, 12, '正片',    28,  DATE_SUB(NOW(), INTERVAL 80 HOUR));
+```
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| id | int unsigned | PK, AUTO_INCREMENT | 历史主键 |
+| user_id | int unsigned | NOT NULL, 外键 | 用户 id，用户删除时级联删除 |
+| video_id | int unsigned | NOT NULL, 外键 | 视频 id，内容删除时级联删除 |
+| episode | varchar(30) | NOT NULL DEFAULT '第01集' | 最近观看的集数文案 |
+| progress | tinyint unsigned | NOT NULL DEFAULT 0 | 观看进度百分比 0-100，100 表示已看完 |
+| updated_at | datetime | NOT NULL | 最近观看时间，列表按它倒序分组 |
+
+- `cyr_uk_history (user_id, video_id)` 唯一键保证「一个用户 + 一部内容」只有一条记录，接口用 `ON DUPLICATE KEY UPDATE` 覆盖为最新集数与进度。
+- 新机器执行 `npm run initdb` 会自动建表并写入以上 10 条测试数据。
+- 验证查询：
+
+```sql
+SELECT user_id, video_id, episode, progress, updated_at
+FROM cyr_history ORDER BY updated_at DESC;   -- 共 10 条
+
+SELECT user_id, COUNT(*) FROM cyr_history GROUP BY user_id;  -- 用户 2 有 3 条，其余各 1 条
+```
+
+- 修改时间：2026-12-10

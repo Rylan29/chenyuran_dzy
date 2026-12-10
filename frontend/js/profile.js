@@ -53,20 +53,23 @@
     var followCount = 0;
     var favCount = 0;
     var historyCount = 0;
+    var remoteHistory = null;   /* 登录后使用后端同步的观看历史 */
 
-    /* ---------------------- 观看历史（本地存储） ---------------------- */
+    /* ---------------------- 观看历史 ---------------------- */
     function cyrShortEpisodes(text) {
       var value = String(text || '');
       if (!value) return '';
       return value.replace(/更新至\s*/, '').replace(/^全\s*/, '全').slice(0, 8);
     }
 
-    function cyrRenderHistory() {
+    function cyrRenderHistory(list) {
       if (!historyList) return;
-      var list = typeof CYR.readHistory === 'function' ? CYR.readHistory() : [];
-      historyCount = list.length;
+      var records = Array.isArray(list)
+        ? list
+        : (typeof CYR.readHistory === 'function' ? CYR.readHistory() : []);
+      historyCount = records.length;
 
-      if (!list.length) {
+      if (!records.length) {
         historyList.innerHTML = '';
         historyList.hidden = true;
         if (historyEmpty) historyEmpty.hidden = false;
@@ -75,7 +78,7 @@
 
       historyList.hidden = false;
       if (historyEmpty) historyEmpty.hidden = true;
-      historyList.innerHTML = list.map(function (item) {
+      historyList.innerHTML = records.map(function (item) {
         var ep = cyrShortEpisodes(item.episodes);
         return '' +
           '<a class="cyr_pf-history-item" href="detail.html?id=' + encodeURIComponent(item.id) + '">' +
@@ -146,6 +149,25 @@
       }).catch(function (err) {
         if (!err || (err.code !== 401 && err.status !== 401)) cyrShowError(err);
       });
+
+      /* 观看历史：登录后与后端实时同步，覆盖本地记录 */
+      CYR.api('/api/user/history').then(function (list) {
+        console.log('[个人中心] 观看历史：', list);
+        remoteHistory = (list || []).map(function (item) {
+          return {
+            id: item.id,
+            title: item.title,
+            poster: item.poster,
+            episodes: item.episodes,
+            episode: item.episode,
+            progress: item.progress
+          };
+        });
+        cyrRenderHistory(remoteHistory);
+        cyrApplyCounts();
+      }).catch(function (err) {
+        if (!err || (err.code !== 401 && err.status !== 401)) cyrShowError(err);
+      });
     }
 
     /* ---------------------- 事件 ---------------------- */
@@ -155,12 +177,33 @@
           if (CYR.toast) CYR.toast('暂无观看记录');
           return;
         }
-        if (window.confirm('确定清空全部观看历史吗？')) {
+        if (!window.confirm('确定清空全部观看历史吗？')) return;
+
+        function cyrClearLocal() {
           if (typeof CYR.clearHistory === 'function') CYR.clearHistory();
-          cyrRenderHistory();
+        }
+
+        function cyrDone() {
+          remoteHistory = [];
+          cyrRenderHistory([]);
           cyrApplyCounts();
           if (CYR.toast) CYR.toast('观看历史已清空');
         }
+
+        if (remoteHistory && CYR.api) {
+          CYR.api('/api/user/history', { method: 'DELETE' })
+            .then(function () {
+              cyrClearLocal();
+              cyrDone();
+            })
+            .catch(function (err) {
+              cyrShowError(err);
+            });
+          return;
+        }
+
+        cyrClearLocal();
+        cyrDone();
       });
     }
 

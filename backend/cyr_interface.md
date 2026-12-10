@@ -637,3 +637,115 @@ data: {"done":true}
 后台登录不再限制角色：管理员登录后进入仪表盘，普通用户登录后直接进入视频管理；侧边栏菜单与顶栏角色徽标按角色渲染。
 
 - 修改时间：2026-12-10
+
+---
+
+## 八、观看历史接口（2026-12-10 新增）
+
+> 观看历史统一走后端，登录后跨设备同步最新进度；四个接口均需登录（`Authorization: Bearer <token>`），未登录返回 401。
+> 列表按 `updated_at` 倒序，视频信息与内容接口字段一致，额外返回 `videoId / episode / progress / updatedAt`。
+
+### 8.1 获取观看历史
+
+- 接口路径：`/api/user/history`
+- HTTP 方法：`GET`
+- 请求参数：无（用户从 token 解析）
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    {
+      "id": 1,
+      "title": "美人余",
+      "type": "电视剧",
+      "poster": "images/card10.png",
+      "episodes": "更新至 32 集",
+      "tags": ["古装", "悬疑", "家族", "独播"],
+      "score": 9.2,
+      "videoId": 1,
+      "episode": "第12集",
+      "progress": 33,
+      "updatedAt": "2026-12-10 13:09:22"
+    }
+  ]
+}
+```
+
+- 修改时间：2026-12-10
+
+### 8.2 写入 / 更新观看记录（同步最新进度）
+
+- 接口路径：`/api/user/history`
+- HTTP 方法：`POST`
+- 请求参数：
+
+| 参数 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| videoId | 是 | int | 视频 id |
+| episode | 否 | string | 观看集数文案，如「第01集 / 第9期 / 正片」，最长 30 字 |
+| progress | 否 | int | 观看进度 0-100；省略时在原有进度上加 8%（新记录从 3% 开始），用于模拟继续观看 |
+
+- 请求示例：
+
+```json
+{ "videoId": 1, "episode": "第12集", "progress": 33 }
+```
+
+- 响应示例（返回更新后的记录）：
+
+```json
+{
+  "code": 0,
+  "msg": "观看记录已同步",
+  "data": {
+    "id": 1,
+    "title": "美人余",
+    "videoId": 1,
+    "episode": "第12集",
+    "progress": 33,
+    "updatedAt": "2026-12-10 14:20:31"
+  }
+}
+```
+
+- 说明：同一用户同一内容只保留一条记录（`UNIQUE(user_id, video_id)` + `ON DUPLICATE KEY UPDATE`），重复调用即覆盖为最新集数与进度。
+- 修改时间：2026-12-10
+
+### 8.3 删除单条观看记录
+
+- 接口路径：`/api/user/history/:videoId`
+- HTTP 方法：`DELETE`
+- 请求参数：路径参数 `videoId`（视频 id）
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "已删除该记录", "data": { "videoId": 5, "removed": 1 } }
+```
+
+- 修改时间：2026-12-10
+
+### 8.4 清空全部观看记录
+
+- 接口路径：`/api/user/history`
+- HTTP 方法：`DELETE`
+- 请求参数：无
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "观看历史已清空", "data": { "removed": 3 } }
+```
+
+- 修改时间：2026-12-10
+
+### 8.5 个人资料新增历史条数
+
+`GET /api/user/profile` 响应 `data` 新增字段：
+
+```json
+{ "id": 2, "phone": "13900000000", "nickname": "测试用户", "role": "user", "follows": 1, "histories": 3 }
+```
+
+- 修改时间：2026-12-10

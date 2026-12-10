@@ -71,7 +71,22 @@ const cyrTables = [
     KEY cyr_idx_favorite_video (video_id),
     CONSTRAINT cyr_fk_favorite_user FOREIGN KEY (user_id) REFERENCES cyr_user (id) ON DELETE CASCADE,
     CONSTRAINT cyr_fk_favorite_video FOREIGN KEY (video_id) REFERENCES cyr_video (id) ON DELETE CASCADE
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户追剧表'`
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户追剧表'`,
+
+  `CREATE TABLE IF NOT EXISTS cyr_history (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '观看历史主键',
+    user_id INT UNSIGNED NOT NULL COMMENT '用户 id',
+    video_id INT UNSIGNED NOT NULL COMMENT '视频 id',
+    episode VARCHAR(30) NOT NULL DEFAULT '第01集' COMMENT '观看集数文案',
+    progress TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '观看进度百分比 0-100',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '最近观看时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY cyr_uk_history (user_id, video_id),
+    KEY cyr_idx_history_user (user_id),
+    KEY cyr_idx_history_video (video_id),
+    CONSTRAINT cyr_fk_history_user FOREIGN KEY (user_id) REFERENCES cyr_user (id) ON DELETE CASCADE,
+    CONSTRAINT cyr_fk_history_video FOREIGN KEY (video_id) REFERENCES cyr_video (id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户观看历史表'`
 ];
 
 /* ---------------------- 分类测试数据（8 条） ---------------------- */
@@ -177,6 +192,21 @@ const cyrFavorites = [
   [6, 10], [6, 11], [7, 12]
 ];
 
+/* ---------------------- 观看历史测试数据（10 条） ----------------------
+   [用户 id, 视频 id, 观看集数, 观看进度 %, 距今小时数] */
+const cyrHistories = [
+  [2, 1, '第12集', 33, 2],
+  [2, 3, '第215集', 100, 5],
+  [2, 2, '第9期', 17, 26],
+  [3, 10, '第4集', 4, 30],
+  [3, 11, '第3集', 1, 30],
+  [4, 5, '正片', 91, 31],
+  [5, 6, '正片', 96, 32],
+  [6, 11, '第20集', 62, 50],
+  [7, 4, '第8集', 45, 52],
+  [8, 12, '正片', 28, 80]
+];
+
 async function cyrSeed(conn) {
   /* 分类 */
   const [categoryRows] = await conn.query('SELECT COUNT(*) AS total FROM cyr_category');
@@ -231,6 +261,20 @@ async function cyrSeed(conn) {
     }
     console.log('[初始化] 写入追剧记录 %s 条', cyrFavorites.length);
   }
+
+  /* 观看历史 */
+  const [historyRows] = await conn.query('SELECT COUNT(*) AS total FROM cyr_history');
+  if (!historyRows[0].total) {
+    for (const item of cyrHistories) {
+      await conn.query(
+        'INSERT INTO cyr_history (user_id, video_id, episode, progress, updated_at) ' +
+        'VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL ? HOUR)) ' +
+        'ON DUPLICATE KEY UPDATE episode = VALUES(episode), progress = VALUES(progress)',
+        item
+      );
+    }
+    console.log('[初始化] 写入观看历史 %s 条', cyrHistories.length);
+  }
 }
 
 async function cyrMain() {
@@ -252,16 +296,17 @@ async function cyrMain() {
   for (const sql of cyrTables) {
     await conn.query(sql);
   }
-  console.log('[初始化] 数据表创建完成：cyr_category / cyr_video / cyr_user / cyr_favorite');
+  console.log('[初始化] 数据表创建完成：cyr_category / cyr_video / cyr_user / cyr_favorite / cyr_history');
 
   await cyrSeed(conn);
 
   const [summary] = await conn.query(
     'SELECT (SELECT COUNT(*) FROM cyr_category) AS c, (SELECT COUNT(*) FROM cyr_video) AS v, ' +
-    '(SELECT COUNT(*) FROM cyr_user) AS u, (SELECT COUNT(*) FROM cyr_favorite) AS f'
+    '(SELECT COUNT(*) FROM cyr_user) AS u, (SELECT COUNT(*) FROM cyr_favorite) AS f, ' +
+    '(SELECT COUNT(*) FROM cyr_history) AS h'
   );
-  console.log('[初始化] 当前数据量：分类 %s / 视频 %s / 用户 %s / 追剧 %s',
-    summary[0].c, summary[0].v, summary[0].u, summary[0].f);
+  console.log('[初始化] 当前数据量：分类 %s / 视频 %s / 用户 %s / 追剧 %s / 历史 %s',
+    summary[0].c, summary[0].v, summary[0].u, summary[0].f, summary[0].h);
 
   await conn.end();
   console.log('[初始化] 完成，可执行 npm start 启动服务');

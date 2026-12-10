@@ -1,7 +1,7 @@
 /**
  * 姓名：陈禹燃 | 学号：24001010325 |
  * 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
- * 功能：用户表 cyr_user 与追剧表 cyr_favorite 的数据访问层
+ * 功能：用户表 cyr_user、追剧表 cyr_favorite、观看历史表 cyr_history 的数据访问层
  */
 'use strict';
 
@@ -159,6 +159,75 @@ async function cyrCountUserFavorites(userId) {
   return Number(rows[0].total || 0);
 }
 
+/* ---------------------- 观看历史 cyr_history ---------------------- */
+
+/** 行 -> 接口对象：视频信息 + 集数 + 进度 + 最近观看时间 */
+function cyrMapHistory(row) {
+  const video = cyrMapVideo(row);
+  if (!video) return null;
+  return Object.assign(video, {
+    videoId: row.video_id,
+    episode: row.episode || '',
+    progress: Number(row.progress || 0),
+    updatedAt: row.updated_at || ''
+  });
+}
+
+/** 某用户观看历史列表（按最近观看时间倒序） */
+async function cyrListHistory(userId) {
+  const rows = await cyrQuery(
+    'SELECT h.video_id, h.episode, h.progress, h.updated_at, ' +
+    'v.id, v.title, v.type, v.poster, v.hero, v.score, v.`year`, v.region, v.episodes, ' +
+    'v.description, v.cast_list, v.tag_list, v.rank_text, v.play_count, v.status, v.created_at ' +
+    'FROM cyr_history h JOIN cyr_video v ON v.id = h.video_id ' +
+    'WHERE h.user_id = ? ORDER BY h.updated_at DESC, h.id DESC',
+    [userId]
+  );
+  return rows.map(cyrMapHistory);
+}
+
+/** 单条观看记录（不存在返回 null） */
+async function cyrFindHistory(userId, videoId) {
+  const rows = await cyrQuery(
+    'SELECT h.video_id, h.episode, h.progress, h.updated_at, ' +
+    'v.id, v.title, v.type, v.poster, v.hero, v.score, v.`year`, v.region, v.episodes, ' +
+    'v.description, v.cast_list, v.tag_list, v.rank_text, v.play_count, v.status, v.created_at ' +
+    'FROM cyr_history h JOIN cyr_video v ON v.id = h.video_id ' +
+    'WHERE h.user_id = ? AND h.video_id = ?',
+    [userId, videoId]
+  );
+  return rows[0] ? cyrMapHistory(rows[0]) : null;
+}
+
+/** 写入 / 更新观看记录，同一用户同一内容只保留一条（同步最新进度） */
+async function cyrSaveHistory(userId, videoId, episode, progress) {
+  await cyrQuery(
+    'INSERT INTO cyr_history (user_id, video_id, episode, progress, updated_at) ' +
+    'VALUES (?, ?, ?, ?, NOW()) ' +
+    'ON DUPLICATE KEY UPDATE episode = VALUES(episode), progress = VALUES(progress), updated_at = NOW()',
+    [userId, videoId, episode, progress]
+  );
+  return cyrFindHistory(userId, videoId);
+}
+
+async function cyrRemoveHistory(userId, videoId) {
+  const rows = await cyrQuery(
+    'DELETE FROM cyr_history WHERE user_id = ? AND video_id = ?',
+    [userId, videoId]
+  );
+  return rows.affectedRows;
+}
+
+async function cyrClearHistory(userId) {
+  const rows = await cyrQuery('DELETE FROM cyr_history WHERE user_id = ?', [userId]);
+  return rows.affectedRows;
+}
+
+async function cyrCountHistory(userId) {
+  const rows = await cyrQuery('SELECT COUNT(*) AS total FROM cyr_history WHERE user_id = ?', [userId]);
+  return Number(rows[0].total || 0);
+}
+
 module.exports = {
   cyrMapUser,
   cyrFindByPhoneFull,
@@ -174,5 +243,12 @@ module.exports = {
   cyrAddFavorite,
   cyrRemoveFavorite,
   cyrCountFavorites,
-  cyrCountUserFavorites
+  cyrCountUserFavorites,
+  cyrMapHistory,
+  cyrListHistory,
+  cyrFindHistory,
+  cyrSaveHistory,
+  cyrRemoveHistory,
+  cyrClearHistory,
+  cyrCountHistory
 };
