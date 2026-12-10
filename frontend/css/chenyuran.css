@@ -1613,45 +1613,6 @@ button.cyr_tag { cursor: pointer; }
 }
 
 /* ============================================================
-   全站页面入口（index.html 底部，课程要求每页在首页留入口）
-   ============================================================ */
-.cyr_sitemap {
-  margin: 22px 12px 8px;
-  padding: 16px 14px 6px;
-  border-radius: 14px;
-  background: #1b1b1f;
-}
-.cyr_sitemap h2 {
-  margin: 0 0 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #f2f2f2;
-}
-.cyr_sitemap-links {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.cyr_sitemap-links a {
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: #26262b;
-  color: #d8d8d8;
-  font-size: 13px;
-  text-decoration: none;
-  transition: background 0.25s ease, color 0.25s ease;
-}
-.cyr_sitemap-links a:hover,
-.cyr_sitemap-links a:active {
-  background: #ff6a00;
-  color: #fff;
-}
-
-/* ============================================================
    角色区分：管理员标识与管理员专区（普通用户不显示）
    ============================================================ */
 .cyr_role-badge {
