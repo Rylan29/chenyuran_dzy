@@ -59,6 +59,9 @@
     var scoreEl = $('#cyr_score');
     if (scoreEl) scoreEl.textContent = CYR.fmtScore ? CYR.fmtScore(item.score) : item.score;
 
+    /* 写入观看历史，个人中心「观看历史」读取展示 */
+    if (typeof CYR.pushHistory === 'function') CYR.pushHistory(item);
+
     var rankEl = $('#cyr_rank');
     if (rankEl) {
       var rankText = item.rank || '';

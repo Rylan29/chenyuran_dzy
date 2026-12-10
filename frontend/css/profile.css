@@ -1,0 +1,643 @@
+/* ============================================================
+   姓名：陈禹燃 | 学号：24001010325 |
+   时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+   功能名称：个人中心（我的）浅色皮肤
+   功能简介：按参考截图还原腾讯视频「我的」页：浅灰底 + 白色圆角卡片，
+             包含顶部工具栏、账号卡（积分/钻石、三种 VIP 套餐、免费领卡）、
+             四宫格快捷入口、观看历史横滑、功能菜单、专属客服与退出登录。
+   ============================================================ */
+
+/* ---------------- 浅色底与页面容器 ---------------- */
+body[data-page="profile"] {
+  background: #f2f3f5;
+  color: #1a1a1a;
+}
+
+body[data-page="profile"] .cyr_app {
+  background: #f2f3f5;
+  padding: 0 0 92px;
+}
+
+/* ---------------- 顶部工具栏 ---------------- */
+.cyr_pf-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 6px;
+}
+
+.cyr_pf-menu-btn,
+.cyr_pf-tool {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cyr_pf-menu-btn:active,
+.cyr_pf-tool:active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.cyr_pf-menu-btn svg,
+.cyr_pf-tool svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_pf-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cyr_pf-tool {
+  position: relative;
+}
+
+.cyr_pf-tool-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff3b30;
+}
+
+/* ---------------- 通用卡片 ---------------- */
+.cyr_pf-card {
+  margin: 10px 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+/* ---------------- 未登录卡片 ---------------- */
+.cyr_pf-guest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cyr_pf-guest-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #f0f1f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0b3b8;
+  flex: none;
+}
+
+.cyr_pf-guest-avatar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.cyr_pf-guest-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cyr_pf-guest-body h1 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cyr_pf-guest-body p {
+  margin: 0;
+  font-size: 12px;
+  color: #8a8f99;
+}
+
+.cyr_pf-guest-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.cyr_pf-btn {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.2s ease;
+}
+
+.cyr_pf-btn:active {
+  opacity: 0.75;
+}
+
+.cyr_pf-btn-primary {
+  background: #ff7a00;
+  color: #fff;
+}
+
+.cyr_pf-btn-ghost {
+  background: #f2f3f5;
+  color: #333;
+}
+
+/* ---------------- 账号卡 ---------------- */
+.cyr_pf-user-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cyr_pf-avatar {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb347, #ff6a00);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cyr_pf-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cyr_pf-user-info h1 {
+  margin: 2px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cyr_pf-user-info h1 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 150px;
+}
+
+.cyr_pf-vip {
+  font-style: normal;
+  font-size: 10px;
+  line-height: 15px;
+  padding: 0 5px;
+  border-radius: 4px;
+  color: #8a5a00;
+  background: linear-gradient(90deg, #ffe2b3, #ffc46b);
+}
+
+.cyr_pf-role {
+  font-size: 10px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #ff6a00;
+  background: #fff1e6;
+  border: 1px solid #ffd0ab;
+}
+
+.cyr_pf-user-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #8a8f99;
+}
+
+.cyr_pf-user-meta + .cyr_pf-user-meta {
+  margin-top: 3px;
+}
+
+.cyr_pf-user-stat b {
+  color: #1a1a1a;
+  font-weight: 600;
+  margin: 0 2px;
+}
+
+/* ---------------- 三种 VIP 套餐 ---------------- */
+.cyr_pf-vip-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 14px;
+}
+
+.cyr_pf-vip-col {
+  padding: 0 10px;
+  border-right: 1px solid #eee;
+}
+
+.cyr_pf-vip-col:first-child {
+  padding-left: 0;
+}
+
+.cyr_pf-vip-col:last-child {
+  border-right: none;
+}
+
+.cyr_pf-vip-col h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cyr_pf-vip-col p {
+  margin: 0;
+  font-size: 11px;
+  color: #8a8f99;
+}
+
+.cyr_pf-vip-col p.is-accent {
+  color: #ff7a00;
+}
+
+.cyr_pf-vip-claim {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 12px;
+  border: none;
+  border-top: 1px solid #f0f0f0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+}
+
+.cyr_pf-vip-claim svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #ff7a00;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_pf-vip-claim i {
+  margin-left: auto;
+  font-style: normal;
+  color: #c8ccd2;
+  font-size: 13px;
+}
+
+/* ---------------- 四宫格快捷入口 ---------------- */
+.cyr_pf-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 16px 6px;
+}
+
+.cyr_pf-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: #1a1a1a;
+  font-size: 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cyr_pf-action:active {
+  transform: scale(0.94);
+}
+
+.cyr_pf-action svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------- 管理员专区（仅管理员可见） ---------------- */
+.cyr_pf-admin {
+  border: 1px solid #ffd9bd;
+  background: linear-gradient(180deg, #fff8f2 0%, #fff 46%);
+}
+
+.cyr_pf-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cyr_pf-card-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cyr_pf-card-head h2 svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_pf-card-head .cyr_pf-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #9aa0a6;
+}
+
+.cyr_pf-head-tools button {
+  border: none;
+  background: transparent;
+  color: #9aa0a6;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cyr_pf-head-tools a {
+  color: #9aa0a6;
+  text-decoration: none;
+}
+
+.cyr_pf-admin-tag {
+  margin-left: auto;
+  font-size: 11px;
+  color: #ff7a00;
+  background: #fff1e6;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.cyr_pf-admin-desc {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 19px;
+  color: #8a8f99;
+}
+
+.cyr_pf-admin-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.cyr_pf-admin-links a {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #fff4ea;
+  border: 1px solid #ffd9bd;
+  color: #d9600a;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.cyr_pf-admin-links a:active {
+  background: #ffe7d3;
+}
+
+/* ---------------- 观看历史 ---------------- */
+.cyr_pf-history-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.cyr_pf-history-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cyr_pf-history-item {
+  flex: none;
+  width: 108px;
+  text-decoration: none;
+  color: #1a1a1a;
+}
+
+.cyr_pf-history-thumb {
+  position: relative;
+  width: 108px;
+  height: 61px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #eceef1;
+}
+
+.cyr_pf-history-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cyr_pf-history-ep {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 6px;
+  font-size: 10px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-top-left-radius: 6px;
+}
+
+.cyr_pf-history-item h3 {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cyr_pf-history-empty {
+  margin: 0;
+  padding: 18px 0 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #9aa0a6;
+}
+
+/* ---------------- 功能菜单 ---------------- */
+.cyr_pf-menu {
+  padding: 2px 14px;
+}
+
+.cyr_pf-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  border-bottom: 1px solid #f4f5f7;
+  text-decoration: none;
+  color: #1a1a1a;
+  font-size: 14px;
+  background: transparent;
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  cursor: pointer;
+}
+
+.cyr_pf-menu-item:last-child {
+  border-bottom: none;
+}
+
+.cyr_pf-menu-item svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_pf-menu-item .cyr_pf-arrow {
+  margin-left: auto;
+  color: #c8ccd2;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ---------------- 专属客服 ---------------- */
+.cyr_pf-service {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+}
+
+.cyr_pf-service svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_pf-service h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cyr_pf-service p {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  color: #9aa0a6;
+}
+
+/* ---------------- 退出登录 ---------------- */
+.cyr_pf-logout {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 14px 12px 20px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: #fff;
+  color: #e54d42;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cyr_pf-logout:active {
+  background: #f7f7f9;
+}
+
+/* ---------------- 底部 TabBar 浅色适配 ---------------- */
+body[data-page="profile"] .cyr_tabbar {
+  background: #fff;
+  border-top: 1px solid #eceef1;
+}
+
+body[data-page="profile"] .cyr_tabbar-item {
+  color: #9aa0a6;
+}
+
+body[data-page="profile"] .cyr_tabbar-item svg {
+  stroke: #9aa0a6;
+}
+
+body[data-page="profile"] .cyr_tabbar-item.is-active {
+  color: #1a1a1a;
+}
+
+body[data-page="profile"] .cyr_tabbar-item.is-active svg {
+  stroke: #1a1a1a;
+}
+
+body[data-page="profile"] .cyr_backtop {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e6e8eb;
+  color: #333;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+body[data-page="profile"] .cyr_backtop svg {
+  stroke: #333;
+}
+
+/* ---------------- 小屏适配 ---------------- */
+@media (max-width: 360px) {
+  .cyr_pf-history-item,
+  .cyr_pf-history-thumb {
+    width: 96px;
+  }
+  .cyr_pf-history-thumb {
+    height: 54px;
+  }
+  .cyr_pf-user-info h1 span {
+    max-width: 110px;
+  }
+}

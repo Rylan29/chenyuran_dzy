@@ -279,6 +279,49 @@
     CYR.syncFollowButtons();
   };
 
+  /* ---------------------- 观看历史（本地存储） ---------------------- */
+  var CYR_HISTORY_KEY = 'cyr_history';
+  var CYR_HISTORY_MAX = 18;
+
+  CYR.readHistory = function () {
+    try {
+      var raw = window.localStorage.getItem(CYR_HISTORY_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (err) {
+      return [];
+    }
+  };
+
+  CYR.pushHistory = function (item) {
+    if (!item || !item.id) return;
+    var id = String(item.id);
+    var list = CYR.readHistory().filter(function (record) {
+      return String(record.id) !== id;
+    });
+    list.unshift({
+      id: item.id,
+      title: item.title || '',
+      poster: item.poster || '',
+      episodes: item.episodes || '',
+      type: item.type || '',
+      time: Date.now()
+    });
+    try {
+      window.localStorage.setItem(CYR_HISTORY_KEY, JSON.stringify(list.slice(0, CYR_HISTORY_MAX)));
+    } catch (err) {
+      /* 隐私模式下写入失败忽略 */
+    }
+  };
+
+  CYR.clearHistory = function () {
+    try {
+      window.localStorage.removeItem(CYR_HISTORY_KEY);
+    } catch (err) {
+      /* 忽略写入异常 */
+    }
+  };
+
   window.CYR = CYR;
 
   /* 页面脚本在前、本文件在后加载时，DOMContentLoaded 仍能兜底 */

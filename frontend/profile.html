@@ -5,59 +5,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!--
     作者：陈禹燃  学号：24001010325
-    建立时间：2026-12-07
+    建立时间：2026-12-10
     使用模型：DeepSeek-V4.1-Flash
-    功能名称：腾讯视频复刻·个人中心
-    功能简介：根据本地 token 请求个人资料与收藏接口，切换未登录 / 已登录视图，
-              展示昵称、打码手机号、VIP 卡片与追剧 / 收藏 / 历史数据，
-              提供功能列表与退出登录。
+    功能名称：腾讯视频移动端·个人中心（我的）
+    功能简介：按参考截图还原浅色「我的」页：顶部工具栏、账号卡（昵称 / VIP / 积分钻石 /
+              视频VIP·体育VIP·其他套餐 / 免费领VIP卡）、四宫格快捷入口（预约加追、下载、
+              收藏、我的周边）、观看历史横滑（本地存储，可清空）、功能菜单、专属客服、
+              退出登录；管理员额外显示角色徽标与管理员专区入口。
   -->
   <title>个人中心|24001010325 陈禹燃</title>
-  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/chenyuran.css">
+  <link rel="stylesheet" href="css/profile.css">
 </head>
 <body data-page="profile">
 
 <div class="cyr_app">
 
-  <!-- ===================== 顶部栏 ===================== -->
-  <header class="cyr_topbar">
-    <h1 class="cyr_page-title">我的</h1>
+  <!-- ===================== 顶部工具栏 ===================== -->
+  <header class="cyr_pf-topbar">
+    <button class="cyr_pf-menu-btn" type="button" aria-label="更多" data-toast="侧边栏功能开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="cyr_pf-tools">
+      <button class="cyr_pf-tool" type="button" aria-label="搜索" data-toast="搜索请回到首页顶部">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      </button>
+      <button class="cyr_pf-tool" type="button" aria-label="扫一扫" data-toast="扫一扫功能开发中">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+      </button>
+      <button class="cyr_pf-tool" type="button" aria-label="消息" data-toast="暂无新消息">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        <i class="cyr_pf-tool-dot"></i>
+      </button>
+      <button class="cyr_pf-tool" type="button" aria-label="设置" data-toast="设置页开发中">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a1.7 1.7 0 11-2.4 2.4l-.1-.1a1.6 1.6 0 00-2.7 1.1v.2a1.7 1.7 0 11-3.4 0v-.1a1.6 1.6 0 00-2.8-1.1l-.1.1a1.7 1.7 0 11-2.4-2.4l.1-.1A1.6 1.6 0 004.6 15a1.7 1.7 0 01-1.6-1.7v-.1A1.7 1.7 0 014.6 11a1.6 1.6 0 001.1-2.7l-.1-.1a1.7 1.7 0 112.4-2.4l.1.1A1.6 1.6 0 0011 4.6a1.7 1.7 0 013.4 0 1.6 1.6 0 002.7 1.1l.1-.1a1.7 1.7 0 112.4 2.4l-.1.1A1.6 1.6 0 0019.4 11a1.7 1.7 0 010 3.4z"/></svg>
+      </button>
+    </div>
   </header>
 
   <!-- ===================== 未登录 ===================== -->
-  <section class="cyr_profile-head" id="cyr_guest">
-    <div class="cyr_avatar" aria-hidden="true">
+  <section class="cyr_pf-card cyr_pf-guest" id="cyr_guest">
+    <div class="cyr_pf-guest-avatar">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="9" r="3.4"/>
-        <path d="M5 20c1.4-3.6 4-5.4 7-5.4s5.6 1.8 7 5.4"/>
+        <circle cx="12" cy="9" r="3.6"/>
+        <path d="M4.5 20c1.6-3.4 4.2-5 7.5-5s5.9 1.6 7.5 5"/>
       </svg>
     </div>
-    <div class="cyr_profile-info">
+    <div class="cyr_pf-guest-body">
       <h1>未登录</h1>
-      <p>登录后同步追剧记录</p>
+      <p>登录后同步追剧、收藏与观看历史</p>
     </div>
-    <a class="cyr_btn cyr_btn-primary cyr_profile-login" href="login.html">去登录</a>
-  </section>
-
-  <!-- ===================== 已登录 ===================== -->
-  <section class="cyr_profile-head" id="cyr_member" hidden>
-    <div class="cyr_avatar" id="cyr_avatar"></div>
-    <div class="cyr_profile-info">
-      <h1 id="cyr_nickname">腾讯视频用户</h1>
-      <p id="cyr_phone">138****8888</p>
-      <span class="cyr_role-badge" id="cyr_role_badge" hidden>管理员</span>
+    <div class="cyr_pf-guest-actions">
+      <a class="cyr_pf-btn cyr_pf-btn-primary" href="login.html">登录</a>
+      <a class="cyr_pf-btn cyr_pf-btn-ghost" href="register.html">注册</a>
     </div>
   </section>
 
-  <!-- ===================== 管理员专属专区（普通用户不显示） ===================== -->
-  <section class="cyr_admin-zone" id="cyr_admin_zone" hidden>
-    <div class="cyr_admin-zone-head">
-      <h2>管理员专区</h2>
-      <span class="cyr_admin-zone-tag">仅管理员可见</span>
+  <!-- ===================== 账号卡（已登录） ===================== -->
+  <section class="cyr_pf-card cyr_pf-user" id="cyr_member" hidden>
+    <div class="cyr_pf-user-head">
+      <div class="cyr_pf-avatar" id="cyr_avatar">腾</div>
+      <div class="cyr_pf-user-info">
+        <h1>
+          <span id="cyr_nickname">腾讯网友</span>
+          <i class="cyr_pf-vip">VIP</i>
+          <i class="cyr_pf-role" id="cyr_role_badge" hidden>管理员</i>
+        </h1>
+        <p class="cyr_pf-user-meta">积分：<b id="cyr_points">0</b>　钻石：<b id="cyr_diamond">0</b></p>
+        <p class="cyr_pf-user-meta cyr_pf-user-stat">
+          追剧 <b id="cyr_stat_follow">0</b> · 收藏 <b id="cyr_stat_fav">0</b> · 历史 <b id="cyr_stat_history">0</b>
+        </p>
+        <p class="cyr_pf-user-meta" id="cyr_phone"></p>
+      </div>
     </div>
-    <p class="cyr_admin-zone-desc">当前账号拥有内容管理权限，可进入后台维护视频、分类与用户，前台还能看到未上架内容。</p>
-    <div class="cyr_admin-links">
+
+    <div class="cyr_pf-vip-row">
+      <div class="cyr_pf-vip-col">
+        <h3>视频VIP</h3>
+        <p class="is-accent">特惠续费VIP</p>
+      </div>
+      <div class="cyr_pf-vip-col">
+        <h3>体育VIP</h3>
+        <p class="is-accent">立即开通</p>
+      </div>
+      <div class="cyr_pf-vip-col">
+        <h3>其他套餐</h3>
+        <p>JUMP / 家庭卡</p>
+      </div>
+    </div>
+
+    <button class="cyr_pf-vip-claim" type="button" data-toast="VIP 卡领取活动开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.4"/><path d="M3 10.5h18"/></svg>
+      免费领 VIP 卡
+      <i>›</i>
+    </button>
+  </section>
+
+  <!-- ===================== 四宫格快捷入口 ===================== -->
+  <section class="cyr_pf-card cyr_pf-actions">
+    <a class="cyr_pf-action" href="list.html?type=推荐">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M18.5 9.5l2.5 1.9-2.5 1.9z"/></svg>
+      <span>预约/加追</span>
+    </a>
+    <button class="cyr_pf-action" type="button" data-toast="暂无下载任务">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>
+      <span>下载</span>
+    </button>
+    <a class="cyr_pf-action" href="profile.html#cyr_history_card">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 10.2l5.4-.8z"/></svg>
+      <span>收藏</span>
+    </a>
+    <button class="cyr_pf-action" type="button" data-toast="我的周边商城开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14v11H5z"/><path d="M9 8a3 3 0 016 0"/><path d="M9 8H5l1.2-3h11.6L19 8h-4"/></svg>
+      <span>我的周边</span>
+    </button>
+  </section>
+
+  <!-- ===================== 管理员专区（仅管理员可见） ===================== -->
+  <section class="cyr_pf-card cyr_pf-admin" id="cyr_admin_zone" hidden>
+    <div class="cyr_pf-card-head">
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/></svg>
+        管理员专区
+      </h2>
+      <span class="cyr_pf-admin-tag">仅管理员可见</span>
+    </div>
+    <p class="cyr_pf-admin-desc">当前账号拥有内容管理权限：可进入后台维护视频、分类与用户，前台还能看到未上架内容。</p>
+    <div class="cyr_pf-admin-links">
       <a href="admin/index.html">数据概览</a>
       <a href="admin/videos.html">内容管理</a>
       <a href="admin/categories.html">分类管理</a>
@@ -65,76 +140,85 @@
     </div>
   </section>
 
-  <!-- VIP 会员卡 -->
-  <section class="cyr_vip" id="cyr_vip" hidden>
-    <div class="cyr_vip-logo">
-      <svg viewBox="0 0 40 40" aria-hidden="true">
-        <ellipse cx="20" cy="23" rx="12" ry="13.5" fill="#111"/>
-        <ellipse cx="20" cy="26" rx="8" ry="9.5" fill="#f7f7f7"/>
-        <ellipse cx="20" cy="16" rx="10" ry="9" fill="#111"/>
-        <circle cx="16.5" cy="15" r="1.9" fill="#fff"/>
-        <circle cx="23.5" cy="15" r="1.9" fill="#fff"/>
-        <path d="M20 18.6l2.6 2.2h-5.2z" fill="#ff9b1a"/>
-        <path d="M8 23.5c4 2.6 20 2.6 24 0v3.2c-4.4 2.6-19.6 2.6-24 0z" fill="#e5342b"/>
-      </svg>
-      <span>VIP</span>
+  <!-- ===================== 观看历史 ===================== -->
+  <section class="cyr_pf-card cyr_pf-history" id="cyr_history_card">
+    <div class="cyr_pf-card-head">
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.9"/></svg>
+        观看历史
+      </h2>
+      <div class="cyr_pf-head-tools">
+        <button type="button" id="cyr_history_clear">清空</button>
+        <a href="list.html">查看全部 ›</a>
+      </div>
     </div>
-    <div class="cyr_vip-text">
-      <h2>会员已过期</h2>
-      <p>老友回归即享VIP首月特惠</p>
-    </div>
-    <button class="cyr_vip-btn" type="button" data-toast="会员续费页开发中">续费会员</button>
+    <div class="cyr_pf-history-list" id="cyr_history_list"></div>
+    <p class="cyr_pf-history-empty" id="cyr_history_empty">还没有观看记录，去首页挑一部开始吧</p>
   </section>
 
-  <!-- 数据行 -->
-  <section class="cyr_stats" id="cyr_stats" hidden>
-    <div class="cyr_stat">
-      <b id="cyr_stat_follow">0</b>
-      <span>追剧</span>
-    </div>
-    <div class="cyr_stat">
-      <b id="cyr_stat_fav">0</b>
-      <span>收藏</span>
-    </div>
-    <div class="cyr_stat">
-      <b id="cyr_stat_history">0</b>
-      <span>历史</span>
-    </div>
+  <!-- ===================== 功能菜单 ===================== -->
+  <section class="cyr_pf-card cyr_pf-menu">
+    <button class="cyr_pf-menu-item" type="button" data-toast="金币中心开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M9.2 9h5.6M9.2 12h5.6M12 9v6.4"/></svg>
+      <span>我的金币</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
+    <button class="cyr_pf-menu-item" type="button" data-toast="游戏中心开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="7.6" width="17.2" height="9.2" rx="4.4"/><path d="M7.6 12.2h2.4M8.8 11v2.4M15.4 11.6h.1M17.2 13.4h.1"/></svg>
+      <span>我的游戏</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
+    <button class="cyr_pf-menu-item" type="button" data-toast="额度中心开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h6.5a2.5 2.5 0 010 5H8z"/><path d="M8 10.5h7a2.5 2.5 0 010 5H8z"/><path d="M8 5.5v13"/></svg>
+      <span>额度</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
+    <button class="cyr_pf-menu-item" type="button" data-toast="订单资产开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="6.4" width="16.8" height="11.2" rx="2.4"/><path d="M9.6 12h4.8"/></svg>
+      <span>订单资产</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
+    <a class="cyr_pf-menu-item" href="ai.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v9H9.5L5 19z"/><path d="M9 10.5h6"/></svg>
+      <span>免费看漫剧 / 问AI</span>
+      <i class="cyr_pf-arrow">›</i>
+    </a>
+    <button class="cyr_pf-menu-item" type="button" data-toast="摸鱼专区开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M9 14.2c.9 1.2 1.9 1.8 3 1.8s2.1-.6 3-1.8"/><path d="M9.2 9.6h.1M14.7 9.6h.1"/></svg>
+      <span>摸鱼免费玩</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
+    <a class="cyr_pf-menu-item" href="search.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16.5v-4M9 16.5v-7M13 16.5v-9M17 16.5v-5"/><path d="M3.6 19.4h16.8"/></svg>
+      <span>免流量领会员</span>
+      <i class="cyr_pf-arrow">›</i>
+    </a>
+    <button class="cyr_pf-menu-item" type="button" data-toast="权益中心开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="6" width="16.8" height="12" rx="2.2"/><path d="M7.2 12h6"/><circle cx="17" cy="12" r="1.4"/></svg>
+      <span>领权益送会员</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
+    <button class="cyr_pf-menu-item" type="button" data-toast="更多功能开发中">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="4.4" width="6" height="6" rx="1.4"/><rect x="13.6" y="4.4" width="6" height="6" rx="1.4"/><rect x="4.4" y="13.6" width="6" height="6" rx="1.4"/><rect x="13.6" y="13.6" width="6" height="6" rx="1.4"/></svg>
+      <span>更多</span>
+      <i class="cyr_pf-arrow">›</i>
+    </button>
   </section>
 
-  <!-- ===================== 功能列表 ===================== -->
-  <nav class="cyr_menu">
-    <button class="cyr_menu-item" type="button" data-toast="我的追剧列表开发中">
-      <i class="iconfont icon-youxiji" aria-hidden="true"></i>
-      <span class="cyr_menu-label">我的追剧</span>
-      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <button class="cyr_menu-item" type="button" data-toast="观看历史记录开发中">
-      <i class="iconfont icon-a-504176336" aria-hidden="true"></i>
-      <span class="cyr_menu-label">观看历史</span>
-      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <button class="cyr_menu-item" type="button" data-toast="我的收藏开发中">
-      <i class="iconfont icon-yingerpiaozhichi" aria-hidden="true"></i>
-      <span class="cyr_menu-label">我的收藏</span>
-      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <button class="cyr_menu-item" type="button" data-toast="设置页开发中">
-      <i class="iconfont icon-a-504174024" aria-hidden="true"></i>
-      <span class="cyr_menu-label">设置</span>
-      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <button class="cyr_menu-item" type="button" data-toast="帮助与反馈开发中">
-      <i class="iconfont icon-a-504174025" aria-hidden="true"></i>
-      <span class="cyr_menu-label">帮助与反馈</span>
-      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <button class="cyr_menu-item is-danger" type="button" id="cyr_logout" hidden>
-      <i class="iconfont icon-a-504176338" aria-hidden="true"></i>
-      <span class="cyr_menu-label">退出登录</span>
-      <svg class="cyr_menu-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-  </nav>
+  <!-- ===================== 专属客服 ===================== -->
+  <section class="cyr_pf-card cyr_pf-service">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M9.7 9.4c.2-1.3 1.2-2.1 2.5-2.1 1.4 0 2.4.9 2.4 2.1 0 1.6-2.1 1.7-2.4 3"/><path d="M12.2 15.6h.1"/></svg>
+    <h2>专属客服</h2>
+    <p>24小时智能客服上线！ ›</p>
+  </section>
+
+  <!-- ===================== 退出登录 ===================== -->
+  <button class="cyr_pf-logout" type="button" id="cyr_logout" hidden>退出登录</button>
+
+  <!-- ===================== 返回顶部 ===================== -->
+  <button class="cyr_backtop" type="button" aria-label="返回顶部">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
 
   <!-- ===================== 底部 TabBar ===================== -->
   <nav class="cyr_tabbar">
@@ -161,10 +245,10 @@
       </svg>
       <span>好物</span>
     </a>
-    <a href="profile.html" class="cyr_tabbar-item" data-tab="user">
+    <a href="profile.html" class="cyr_tabbar-item is-active" data-tab="user">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5"/>
-        <circle cx="12" cy="10" r="3"/>
+        <circle cx="12" cy="10" r="3.2"/>
+        <path d="M5.5 20c1.4-3 3.7-4.5 6.5-4.5s5.1 1.5 6.5 4.5"/>
       </svg>
       <span>个人中心</span>
     </a>
@@ -172,7 +256,6 @@
 
 </div>
 
-<script src="js/data.js"></script>
 <script src="js/api.js"></script>
 <script src="js/chenyuran.js"></script>
 <script src="js/profile.js"></script>
