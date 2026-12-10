@@ -1,0 +1,19 @@
+{
+  "name": "cyr-tencent-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "腾讯视频移动端复刻后端：Express + MySQL，RESTful + MVC",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "initdb": "node scripts/cyr_init_db.js"
+  },
+  "author": "陈禹燃 24001010325",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

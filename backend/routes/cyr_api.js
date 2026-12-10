@@ -1,0 +1,63 @@
+/**
+ * 姓名：陈禹燃 | 学号：24001010325 |
+ * 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+ * 功能：路由汇总 —— 所有接口统一 /api 前缀，前台公开、用户需登录、后台需管理员
+ */
+'use strict';
+
+const express = require('express');
+const { cyrWrap } = require('../utils/cyr_response');
+const { cyrAuthRequired, cyrAdminRequired } = require('../middlewares/cyr_auth');
+
+const cyrVideoController = require('../controllers/cyr_video_controller');
+const cyrUserController = require('../controllers/cyr_user_controller');
+const cyrAdminController = require('../controllers/cyr_admin_controller');
+const cyrAiController = require('../controllers/cyr_ai_controller');
+
+const cyrRouter = express.Router();
+
+/* ---------------- 健康检查 ---------------- */
+cyrRouter.get('/health', function (req, res) {
+  res.json({ code: 0, msg: 'ok', data: { service: 'cyr-tencent-backend', time: new Date().toISOString() } });
+});
+
+/* ---------------- 前台内容（公开） ---------------- */
+cyrRouter.get('/videos/list', cyrWrap(cyrVideoController.cyrList));
+cyrRouter.get('/videos/detail', cyrWrap(cyrVideoController.cyrDetail));
+cyrRouter.get('/videos/search', cyrWrap(cyrVideoController.cyrSearch));
+cyrRouter.get('/videos/related', cyrWrap(cyrVideoController.cyrRelated));
+cyrRouter.get('/categories/list', cyrWrap(cyrVideoController.cyrCategories));
+
+/* ---------------- 用户（注册 / 登录公开） ---------------- */
+cyrRouter.post('/user/register', cyrWrap(cyrUserController.cyrRegister));
+cyrRouter.post('/user/login', cyrWrap(cyrUserController.cyrLogin));
+
+/* ---------------- 用户（需要登录） ---------------- */
+cyrRouter.get('/user/profile', cyrAuthRequired, cyrWrap(cyrUserController.cyrProfile));
+cyrRouter.post('/user/logout', cyrAuthRequired, cyrWrap(cyrUserController.cyrLogout));
+cyrRouter.get('/user/favorites', cyrAuthRequired, cyrWrap(cyrUserController.cyrFavorites));
+cyrRouter.post('/user/favorites', cyrAuthRequired, cyrWrap(cyrUserController.cyrToggleFavorite));
+cyrRouter.delete('/user/favorites/:videoId', cyrAuthRequired, cyrWrap(cyrUserController.cyrUnfavorite));
+
+/* ---------------- 后台管理（需要管理员） ---------------- */
+cyrRouter.get('/admin/videos', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoList));
+cyrRouter.post('/admin/videos', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoCreate));
+cyrRouter.put('/admin/videos/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoUpdate));
+cyrRouter.delete('/admin/videos/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrVideoRemove));
+
+cyrRouter.get('/admin/categories', cyrAdminRequired, cyrWrap(cyrAdminController.cyrCategoryList));
+cyrRouter.post('/admin/categories', cyrAdminRequired, cyrWrap(cyrAdminController.cyrCategoryCreate));
+cyrRouter.put('/admin/categories/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrCategoryUpdate));
+cyrRouter.delete('/admin/categories/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrCategoryRemove));
+
+cyrRouter.get('/admin/users', cyrAdminRequired, cyrWrap(cyrAdminController.cyrUserList));
+cyrRouter.put('/admin/users/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrUserUpdate));
+cyrRouter.delete('/admin/users/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrUserRemove));
+
+cyrRouter.get('/admin/stat/overview', cyrAdminRequired, cyrWrap(cyrAdminController.cyrOverview));
+
+/* ---------------- LLM 能力（公开，便于前台问AI 使用） ---------------- */
+cyrRouter.post('/ai/chat', cyrWrap(cyrAiController.cyrChat));
+cyrRouter.post('/ai/chat/stream', cyrAiController.cyrChatStream);
+
+module.exports = cyrRouter;
