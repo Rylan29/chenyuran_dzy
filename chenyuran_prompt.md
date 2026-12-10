@@ -1,0 +1,103 @@
+# chenyuran_prompt.md · 提示词执行记录
+
+> 姓名：陈禹燃 | 学号：24001010325 | 项目：腾讯视频移动端复刻（高级网页设计 I · 三级项目）
+> 记录规则：每次向 AI 发出开发指令后按「时间 | 提示词全文 | 大模型名称」追加，不覆盖已有记录。
+> 说明：本文件记录本次按新版 AGENTS.md 重新开发该项目的提示词，模型统一为 DeepSeek-V4.1-Flash（TraeCode）。
+
+---
+
+## 2026-12-10 09:10:00 | 规则文件定稿
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 在当前项目根目录创建 AGENTS.md，写入以下规则：前端 frontend/ 使用原生 HTML/CSS/JS，禁止第三方库、框架、CDN，目录下建 css/js/fonts/images；后端 backend/ 使用 Node.js + Express，RESTful+MVC，接口以 /api 为前缀，端口固定 8325，express.static 托管 frontend，cors 全开；数据库 MySQL，凭据只写 backend/.env（DB_USER、DB_PASSWORD、DB_HOST、DB_NAME），.env 加入 .gitignore，每张表插入至少 8 条真实测试数据；类名、变量名、函数名、表名一律 cyr_ 前缀；每个文件头注释写姓名、学号、时间、大模型；记录文件 chenyuran_prompt.md、backend/cyr_interface.md、backend/cyr_database.md 只追加；统一响应 {code,msg,data}；前端数据与错误要输出到控制台，新页面在 index.html 加入口。
+- 关键响应：生成 AGENTS.md，明确目录、端口、命名、记录文件与响应格式约定。
+- 验证结果：AGENTS.md 已存在并被后续所有改动遵守。
+
+## 2026-12-10 11:35:00 | 按规则重做腾讯视频手机端（总任务）
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 后端选 A、B 都可以，根据我的规则文件帮我重新完成腾讯视频手机端。要求：前台不少于 8 页（首页、列表、详情、登录、注册、个人中心必选），接口不少于 5 个且包含列表、详情、搜索，JS 效果不少于 6 个、动画不少于 3 处，登录注册要有校验与登录态保持，后台不少于 3 个实体 CRUD + 搜索 + 分页 + 鉴权拦截 + 仪表盘图表，接入 1 项 LLM 能力，Git 发布，源码不含 node_modules 和 .env。
+- 关键响应：确定后端路径 A（Express + MySQL），规划 frontend/ 与 backend/ 两目录结构，制定迁移与开发顺序。
+- 验证结果：目录迁移完成，frontend/ 下 8 个前台页面 + admin/ 5 个后台页面，backend/ 骨架建立。
+
+## 2026-12-10 11:50:00 | 前端目录迁移与清理
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 把根目录的 index/list/detail/search/profile/login/register/ai 页面和 css、js、fonts、images、admin 全部迁到 frontend/，删除根目录里重复的 ai.css、ai.js 和「ai copy.html」，保证页面相对路径不变。
+- 关键响应：迁移 13 个文件/目录；删除 3 个重复文件；前端相对引用（css/、js/、fonts/、images/）保持不变。
+- 验证结果：frontend/ 目录结构符合 AGENTS.md，重复文件清理完毕。
+
+## 2026-12-10 12:05:00 | 后端工程搭建
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 搭建 backend：Express + mysql2 + cors + dotenv，端口 8325，MVC 分层（config / models / controllers / routes / middlewares / utils），统一响应 {code,msg,data}，express.static 托管 frontend，开放全部跨域，密码用 scrypt 加盐，token 用 HMAC 签名。
+- 关键响应：新增 app.js、config/cyr_db.js、utils/cyr_response.js、utils/cyr_password.js、utils/cyr_token.js、middlewares/cyr_auth.js 等文件；安装 express、cors、mysql2、dotenv 依赖。
+- 验证结果：`node app.js` 启动成功，MySQL 连接成功，/api/health 返回 code 0。
+
+## 2026-12-10 12:20:00 | 建库建表与测试数据
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 设计 4 张表：分类、视频、用户、追剧，表名、索引名、外键名都用 cyr_ 前缀，每张表写入至少 8 条有真实业务意义的测试数据；写一个可重复执行的初始化脚本 npm run initdb，并生成 backend/cyr_database.md，要求仅凭该文档可完整重建数据库。
+- 关键响应：创建 cyr_category(8)、cyr_video(12)、cyr_user(8)、cyr_favorite(13)；主键、唯一键、外键、索引全部 cyr_ 命名；文档含建库、建表、全部 INSERT 与验证 SQL。
+- 验证结果：`npm run initdb` 输出各类数据量 8/12/8/13，重建 SQL 与实际库一致。
+
+## 2026-12-10 12:40:00 | 内容接口（列表 / 详情 / 搜索）
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 实现前台内容接口 /api/videos/list、/api/videos/detail、/api/videos/search、/api/videos/related、/api/categories/list，支持分页、分类筛选、关键词搜索；详情要按 id 返回并把 cast/tags 解析成数组，额外返回相关推荐。
+- 关键响应：cyr_video_model 提供分页、详情、相关推荐查询；控制器统一输出 {code,msg,data}；服务端打印接口日志。
+- 验证结果：list 返回 total=12，detail?id=1 返回「美人余」，search?kw=三体 total=1，categories 返回 8 条。
+
+## 2026-12-10 13:00:00 | 注册 / 登录 / 登录态
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 实现 /api/user/register 与 /api/user/login：手机号正则、密码 6-20 位、昵称校验，手机号唯一；密码用 scrypt 加盐存储；登录成功返回 token 与用户信息；再实现 /api/user/profile、/api/user/logout，未登录访问返回 401。
+- 关键响应：注册写 cyr_user（password_hash + salt），登录签发 HMAC token（7 天），profile 返回用户信息与追剧数，未登录统一 401。
+- 验证结果：管理员账号登录返回 token，profile 正常；不带 token 访问 /api/admin/users 返回 HTTP 401。
+
+## 2026-12-10 13:20:00 | 追剧（收藏）接口
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 实现追剧接口：GET /api/user/favorites 返回当前用户追剧的视频列表；POST /api/user/favorites 传入 videoId，已追则取消、未追则加入；DELETE /api/user/favorites/:videoId 取消追剧；未登录一律 401。
+- 关键响应：cyr_favorite 表唯一约束防止重复追剧，接口返回 followed 布尔值供按钮切换状态。
+- 验证结果：POST 返回 followed=true，再次调用返回 followed=false，列表接口能取到关联的视频信息。
+
+## 2026-12-10 13:40:00 | 后台三实体 CRUD 与统计
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 后台要管 3 个实体：视频、分类、用户，每个都要有列表、搜索、分页、新增、编辑、删除；全部接口要求管理员 token，未登录 401、非管理员 403；再加 /api/admin/stat/overview 返回视频数、用户数、分类数、收藏数、各分类内容数量、近 7 天新增用户，供仪表盘 canvas 图表使用。
+- 关键响应：cyr_admin_controller 实现 12 个后台接口，分类与用户均支持 kw 搜索与分页；统计接口用 SQL GROUP BY 真实聚合。
+- 验证结果：后台视频新增 / 修改 / 删除、分类增删改、用户修改全部成功；overview 返回 12/8/8/13 与 5 组类型统计、7 天折线数据。
+
+## 2026-12-10 14:00:00 | 前端对接后端
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 前端接口全部对接新后端：首页轮播与双列网格、列表页分页加载、详情页 URL 传参、搜索页关键词、个人中心资料与追剧、后台各页面 CRUD；接口返回与错误用 console.log / console.error 输出；后台分类页补搜索框与分页；首页底部加全站页面入口；海报路径统一为 images/ 开头。
+- 关键响应：detail.js 优先使用详情接口返回的 related；categories.html/js 增加搜索与分页；videos.js 适配分类接口分页结构；index.html 新增「全站页面入口」区块与对应样式。
+- 验证结果：浏览器实测首页 6 张海报、详情页标题与评分、后台仪表盘数字与两张图表均正常。
+
+## 2026-12-10 14:20:00 | LLM 能力接入
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 给「问AI」页面接一个大模型能力：后端提供 /api/ai/chat 与 /api/ai/chat/stream（SSE），密钥只能放后端 .env，不能暴露在前端；没有配置密钥时要有可演示的降级回答，并说明调用方式。
+- 关键响应：控制器支持 OpenAI 兼容协议（LLM_BASE_URL / LLM_API_KEY / LLM_MODEL），流式转发 delta；无密钥时基于数据库影视数据生成推荐与简介回答，并按 4 字符分片模拟流式。
+- 验证结果：/api/ai/chat 返回 mode=local 且内容为真实影片推荐；前端 ai.html 可通过 SSE 逐字显示。
+
+## 2026-12-10 14:35:00 | 文档与 Git 交付
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 补齐 README、接口文档、数据库文档与提示词记录；接口文档要含请求参数与响应示例，数据库文档要能重建数据库；最后用 Git 分多次提交（不要提交 node_modules 与 .env），提交信息用 feat/fix/docs 前缀。
+- 关键响应：生成 README.md、backend/cyr_interface.md（27 个接口）、backend/cyr_database.md（建表 + 全部测试数据）、本文件；.gitignore 排除 node_modules、backend/.env。
+- 验证结果：文档与实际接口、数据库字段一一对应；Git 提交按功能拆分，仓库不含依赖与凭据。

@@ -1,0 +1,17 @@
+# 依赖与运行时产物（禁止提交）
+node_modules/
+backend/node_modules/
+backend/.env
+backend/logs/
+*.log
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 调试与临时目录
+.screenshots/
+.trae-html-share-packages/
+*.tmp
