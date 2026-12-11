@@ -333,7 +333,7 @@ SELECT status, COUNT(*) FROM cyr_video GROUP BY status;  -- 1 => 10 条，0 => 2
 
 ## 八、2026-12-10 追加：观看历史表 cyr_history（与后端同步最新进度）
 
-> 需求：观看历史页展示真实数据，登录后跨设备同步最新观看进度。新建表并写入 10 条测试数据（已执行）。
+> 需求：观看历史页展示真实数据，登录后跨设备同步最新进度；当前演示数据为 14 条（内容见第九节）。
 
 ```sql
 -- 1. 新建观看历史表：同一用户同一内容只保留一条，重复观看更新进度与时间
@@ -376,14 +376,180 @@ INSERT INTO `cyr_history` (`user_id`, `video_id`, `episode`, `progress`, `update
 | updated_at | datetime | NOT NULL | 最近观看时间，列表按它倒序分组 |
 
 - `cyr_uk_history (user_id, video_id)` 唯一键保证「一个用户 + 一部内容」只有一条记录，接口用 `ON DUPLICATE KEY UPDATE` 覆盖为最新集数与进度。
-- 新机器执行 `npm run initdb` 会自动建表并写入以上 10 条测试数据。
+- 新机器执行 `npm run initdb` 会自动建表并写入演示数据（当前为 14 条，见第九节）。
 - 验证查询：
 
 ```sql
 SELECT user_id, video_id, episode, progress, updated_at
-FROM cyr_history ORDER BY updated_at DESC;   -- 共 10 条
+FROM cyr_history ORDER BY updated_at DESC;   -- 共 14 条
 
-SELECT user_id, COUNT(*) FROM cyr_history GROUP BY user_id;  -- 用户 2 有 3 条，其余各 1 条
+SELECT user_id, COUNT(*) FROM cyr_history GROUP BY user_id;  -- 用户 1、用户 2 各 7 条
+```
+
+- 修改时间：2026-12-10
+
+---
+
+## 九、2026-12-10 追加：观看历史内容改为参考图剧集（7 部内容 + 14 条历史）
+
+> 需求：观看历史与个人中心观看历史卡片的内容要和参考截图一致，图片使用提供的 7 张横版海报。
+> 海报已存入 `frontend/images/cyr_his1.jpg` ~ `cyr_his7.jpg`（画面自带 独播 / VIP 与 全N集 / 评分角标，前端不再叠加角标）。
+
+```sql
+-- 1. 新增 7 部演示内容（id 由自增分配；重复执行前先按片名查重）
+INSERT INTO `cyr_video`
+(`title`, `type`, `poster`, `hero`, `score`, `year`, `region`, `episodes`, `description`, `cast_list`, `tag_list`, `rank_text`, `play_count`, `status`)
+VALUES
+('尚公主',   '电视剧', 'images/cyr_his1.jpg', 'images/cyr_his1.jpg', 8.7, '2026', '中国大陆', '全 40 集', '大梁最受宠的公主被迫远嫁敌国……', '["孟子义","李昀锐","孔雪儿","张康乐"]', '["古装","爱情","权谋","独播"]', '电视剧古装榜第1名', 532117, 1),
+('子夜归',   '电视剧', 'images/cyr_his2.jpg', 'images/cyr_his2.jpg', 8.9, '2026', '中国大陆', '全 38 集', '长安城每逢子夜便有人无故失踪……', '["田曦薇","许凯","王弘毅","李佳琦"]', '["古装","奇幻","悬疑","独播"]', '电视剧奇幻榜第1名', 418905, 1),
+('一见你就笑', '综艺',  'images/cyr_his3.jpg', 'images/cyr_his3.jpg', 8.5, '2026', '中国大陆', '全 20 期', '一群高甜又搞笑的年轻人凑在一起……', '["刘浩存","王安宇","孙珍妮","王勉"]', '["真人秀","喜剧","恋爱","独播"]', '综艺热播榜第2名', 376420, 1),
+('潜行',     '电影',   'images/cyr_his4.jpg', 'images/cyr_his4.jpg', 8.8, '2025', '中国香港', '片长 118 分钟', '卧底警员在毒枭集团潜伏七年……', '["刘德华","林家栋","彭于晏","刘雅瑟"]', '["犯罪","动作","卧底","VIP"]', '电影犯罪榜第1名', 690233, 1),
+('风暴',     '电影',   'images/cyr_his5.jpg', 'images/cyr_his5.jpg', 8.9, '2025', '中国香港', '片长 106 分钟', '重案组督察在一次失败的抓捕后背负污名……', '["刘德华","古天乐","吴镇宇","袁泉"]', '["动作","警匪","枪战","VIP"]', '电影动作榜第2名', 645810, 1),
+('追龙',     '电影',   'images/cyr_his6.jpg', 'images/cyr_his6.jpg', 9.4, '2025', '中国香港', '片长 128 分钟', '六十年代的九龙城寨，两个一无所有的年轻人……', '["甄子丹","刘德华","郑则仕","姜皓文"]', '["犯罪","传记","港片","VIP"]', '电影口碑榜第1名', 812649, 1),
+('恶行之外', '电影',   'images/cyr_his7.jpg', 'images/cyr_his7.jpg', 7.7, '2026', '中国香港', '片长 112 分钟', '一桩看似普通的车祸牵出连环命案……', '["古天乐","林家栋","林嘉欣","张继聪"]', '["犯罪","悬疑","复仇","VIP"]', '电影悬疑榜第3名', 508372, 1);
+
+-- 2. 重置观看历史（旧的演示记录已清空），按片名关联视频 id
+DELETE FROM `cyr_history`;
+
+-- 3. 管理员（user_id = 1）与测试用户（user_id = 2）各写入 7 条，集数、进度与时间均与参考截图一致
+INSERT INTO `cyr_history` (`user_id`, `video_id`, `episode`, `progress`, `updated_at`)
+SELECT 2, `id`, '第01集', 33, '2025-10-24 20:26:00' FROM `cyr_video` WHERE `title` = '尚公主'
+UNION ALL SELECT 2, `id`, '第38集', 100, '2025-02-12 22:13:00' FROM `cyr_video` WHERE `title` = '子夜归'
+UNION ALL SELECT 2, `id`, '第7期',  17,  '2025-02-12 17:43:00' FROM `cyr_video` WHERE `title` = '一见你就笑'
+UNION ALL SELECT 2, `id`, '',       4,   '2025-02-03 13:37:00' FROM `cyr_video` WHERE `title` = '潜行'
+UNION ALL SELECT 2, `id`, '',       1,   '2025-02-03 13:36:59' FROM `cyr_video` WHERE `title` = '风暴'
+UNION ALL SELECT 2, `id`, '',       91,  '2025-02-03 13:34:00' FROM `cyr_video` WHERE `title` = '追龙'
+UNION ALL SELECT 2, `id`, '',       96,  '2025-02-03 13:31:00' FROM `cyr_video` WHERE `title` = '恶行之外'
+UNION ALL SELECT 1, `id`, '第01集', 33,  '2025-10-24 20:26:00' FROM `cyr_video` WHERE `title` = '尚公主'
+UNION ALL SELECT 1, `id`, '第38集', 100, '2025-02-12 22:13:00' FROM `cyr_video` WHERE `title` = '子夜归'
+UNION ALL SELECT 1, `id`, '第7期',  17,  '2025-02-12 17:43:00' FROM `cyr_video` WHERE `title` = '一见你就笑'
+UNION ALL SELECT 1, `id`, '',       4,   '2025-02-03 13:37:00' FROM `cyr_video` WHERE `title` = '潜行'
+UNION ALL SELECT 1, `id`, '',       1,   '2025-02-03 13:36:59' FROM `cyr_video` WHERE `title` = '风暴'
+UNION ALL SELECT 1, `id`, '',       91,  '2025-02-03 13:34:00' FROM `cyr_video` WHERE `title` = '追龙'
+UNION ALL SELECT 1, `id`, '',       96,  '2025-02-03 13:31:00' FROM `cyr_video` WHERE `title` = '恶行之外';
+```
+
+- 说明：`episode` 为空表示电影正片，前端只显示「观看至 N%」；电视剧 / 综艺显示「第N集 / 第N期 · 观看至 N%」或「已看完」。
+- 7 条记录按 `updated_at DESC` 排序后都落在「更早」分组，与参考截图一致。
+- 新机器执行 `npm run initdb` 会按 `cyrVideos` 数组顺序建好 19 部内容，并按片名关联写入这 14 条观看历史。
+- 验证查询：
+
+```sql
+SELECT v.title, h.episode, h.progress, h.updated_at
+FROM cyr_history h JOIN cyr_video v ON v.id = h.video_id
+WHERE h.user_id = 2 ORDER BY h.updated_at DESC;   -- 7 条，顺序为 尚公主 → 子夜归 → 一见你就笑 → 潜行 → 风暴 → 追龙 → 恶行之外
+```
+
+- 修改时间：2026-12-10
+
+---
+
+## 九、页面入口表（2026-12-10 新增）
+
+> 侧边栏与个人中心的入口改由数据库驱动：`cyr_entry_group` 存分组（卡片），
+> `cyr_entry` 存分组内的条目（签到格 / 任务 / 服务 / 菜单项）。
+> 后台「入口管理」页直接读写这两张表，前台刷新即生效。
+
+### 9.1 建表
+
+```sql
+-- 1. 入口分组表：一条记录对应前台一张卡片
+CREATE TABLE IF NOT EXISTS `cyr_entry_group` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '分组主键',
+  `module` ENUM('sidebar','profile_action','profile_menu') NOT NULL COMMENT '所属模块：侧边栏 / 个人中心快捷入口 / 个人中心功能菜单',
+  `title` VARCHAR(30) NOT NULL COMMENT '分组标题',
+  `subtitle` VARCHAR(60) NOT NULL DEFAULT '' COMMENT '分组副标题',
+  `icon` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '图标键名（与前端图标表对应）',
+  `icon_style` ENUM('none','gold','orange','gray') NOT NULL DEFAULT 'none' COMMENT '图标底色',
+  `layout` ENUM('coins','collapse','grid','actions','menu') NOT NULL DEFAULT 'grid' COMMENT '渲染布局',
+  `more_text` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '卡片底部更多按钮文案，留空不显示',
+  `sort_order` INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越靠前',
+  `status` TINYINT NOT NULL DEFAULT 1 COMMENT '1 启用 / 0 停用',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `cyr_idx_entry_group_module` (`module`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='页面入口分组表（侧边栏 / 个人中心）';
+
+-- 2. 入口条目表：分组内的一格 / 一行
+CREATE TABLE IF NOT EXISTS `cyr_entry` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '条目主键',
+  `group_id` INT UNSIGNED NOT NULL COMMENT '所属分组 id',
+  `title` VARCHAR(40) NOT NULL COMMENT '条目名称（签到格则存标签）',
+  `subtitle` VARCHAR(80) NOT NULL DEFAULT '' COMMENT '副标题 / 未配置链接时的提示文案',
+  `icon` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '图标键名',
+  `action_text` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '按钮文案（金币任务胶囊）',
+  `link` VARCHAR(200) NOT NULL DEFAULT '' COMMENT '跳转地址，留空则点击弹出提示',
+  `badge` VARCHAR(12) NOT NULL DEFAULT '' COMMENT '金币数字等角标',
+  `highlight` TINYINT NOT NULL DEFAULT 0 COMMENT '1 高亮（今日签到）',
+  `sort_order` INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越靠前',
+  `status` TINYINT NOT NULL DEFAULT 1 COMMENT '1 启用 / 0 停用',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `cyr_idx_entry_group` (`group_id`, `status`),
+  CONSTRAINT `cyr_fk_entry_group` FOREIGN KEY (`group_id`) REFERENCES `cyr_entry_group` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='页面入口条目表';
+```
+
+### 9.2 分组测试数据（8 条）
+
+```sql
+INSERT INTO `cyr_entry_group` (`module`, `title`, `subtitle`, `icon`, `icon_style`, `layout`, `more_text`, `sort_order`, `status`) VALUES
+('sidebar', '金币中心',     '', 'coin',  'gold',   'coins',    '查看更多', 1, 1),
+('sidebar', '爱玩游戏',     '', 'game',  'orange', 'collapse', '',         2, 1),
+('sidebar', '官方好物',     '', 'goods', 'gray',   'collapse', '',         3, 1),
+('sidebar', '更多服务',     '', '',      'none',   'grid',     '',         4, 1),
+('sidebar', '福利中心',     '', '',      'none',   'grid',     '',         5, 1),
+('sidebar', '免流量看视频', '', '',      'none',   'grid',     '',         6, 1),
+('profile_action', '快捷入口', '', '',   'none',   'actions',  '',         1, 1),
+('profile_menu',   '功能菜单', '', '',   'none',   'menu',     '',         1, 1);
+```
+
+### 9.3 条目测试数据（30 条）
+
+```sql
+INSERT INTO `cyr_entry` (`group_id`, `title`, `subtitle`, `icon`, `action_text`, `link`, `badge`, `highlight`, `sort_order`, `status`)
+SELECT g.id, '签到', '', '', '', '', '3', 1, 1, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '明天',   '', '', '', '', '3', 0, 2, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '第3天',  '', '', '', '', '5', 0, 3, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '第4天',  '', '', '', '', '5', 0, 4, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '预约领金币',     '明日一键领金币',   'clock', '去预约', '', '', 0, 5, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '看广告领金币',   '最高可领10000金币', 'play',  '去完成', '', '', 0, 6, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '幸运转盘赢金币', '单次最高+1000金币', 'flame', '去抽奖', '', '', 0, 7, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '金币中心'
+UNION ALL SELECT g.id, '个性装扮', '', 'shirt',    '', '', '', 0, 1, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '更多服务'
+UNION ALL SELECT g.id, '小说频道', '', 'book',     '', '', '', 0, 2, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '更多服务'
+UNION ALL SELECT g.id, '抽卡抽谷', '', 'box',      '', '', '', 0, 3, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '更多服务'
+UNION ALL SELECT g.id, '卡牌中心', '', 'card',     '', '', '', 0, 4, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '更多服务'
+UNION ALL SELECT g.id, '火龙漫剧', '', 'popcorn',  '', '', '', 0, 5, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '更多服务'
+UNION ALL SELECT g.id, '爱玩游戏',   '', 'game',   '', '', '', 0, 1, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '福利中心'
+UNION ALL SELECT g.id, '爱玩小游戏', '', 'gift',   '', '', '', 0, 2, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '福利中心'
+UNION ALL SELECT g.id, '宽带送会员', '', 'wifi',   '', '', '', 0, 1, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '免流量看视频'
+UNION ALL SELECT g.id, '领会员月卡', '', 'play',   '', '', '', 0, 2, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '免流量看视频'
+UNION ALL SELECT g.id, '领20G流量',  '', 'wifi',   '', '', '', 0, 3, 1 FROM `cyr_entry_group` g WHERE g.module = 'sidebar' AND g.title = '免流量看视频'
+UNION ALL SELECT g.id, '预约/加追', '', 'list',     '', 'list.html?type=推荐', '', 0, 1, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_action' AND g.title = '快捷入口'
+UNION ALL SELECT g.id, '下载', '暂无下载任务', 'download', '', '', '', 0, 2, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_action' AND g.title = '快捷入口'
+UNION ALL SELECT g.id, '收藏', '', 'star', '', 'profile.html#cyr_history_card', '', 0, 3, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_action' AND g.title = '快捷入口'
+UNION ALL SELECT g.id, '我的周边', '我的周边商城开发中', 'bag', '', '', '', 0, 4, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_action' AND g.title = '快捷入口'
+UNION ALL SELECT g.id, '我的金币', '金币中心开发中', 'coin', '', '', '', 0, 1, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '我的游戏', '游戏中心开发中', 'game', '', '', '', 0, 2, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '额度', '额度中心开发中', 'ticket', '', '', '', 0, 3, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '订单资产', '订单资产开发中', 'order', '', '', '', 0, 4, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '免费看漫剧 / 问AI', '', 'ai', '', 'ai.html', '', 0, 5, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '摸鱼免费玩', '摸鱼专区开发中', 'smile', '', '', '', 0, 6, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '免流量领会员', '免流量领会员活动开发中', 'chart', '', '', '', 0, 7, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '领权益送会员', '权益中心开发中', 'gift', '', '', '', 0, 8, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单'
+UNION ALL SELECT g.id, '更多', '更多功能开发中', 'more', '', '', '', 0, 9, 1 FROM `cyr_entry_group` g WHERE g.module = 'profile_menu' AND g.title = '功能菜单';
+```
+
+- 验证查询：
+
+```sql
+SELECT g.module, g.title AS group_title, g.layout, COUNT(e.id) AS entries
+FROM `cyr_entry_group` g LEFT JOIN `cyr_entry` e ON e.group_id = g.id
+GROUP BY g.id ORDER BY g.module, g.sort_order;
+
+SELECT g.title AS group_title, e.title, e.badge, e.action_text, e.link, e.sort_order
+FROM `cyr_entry` e JOIN `cyr_entry_group` g ON g.id = e.group_id
+WHERE g.module = 'sidebar' AND g.title = '金币中心' ORDER BY e.sort_order;  -- 7 条
 ```
 
 - 修改时间：2026-12-10

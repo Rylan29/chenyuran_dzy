@@ -49,19 +49,74 @@
     var historyEmpty = $('cyr_history_empty');
     var historyClear = $('cyr_history_clear');
     var logoutBtn = $('cyr_logout');
+    var actionsBox = document.querySelector('.cyr_pf-actions');
+    var menuBox = document.querySelector('.cyr_pf-menu');
 
     var followCount = 0;
     var favCount = 0;
     var historyCount = 0;
     var remoteHistory = null;   /* 登录后使用后端同步的观看历史 */
 
-    /* ---------------------- 观看历史 ---------------------- */
-    function cyrShortEpisodes(text) {
-      var value = String(text || '');
-      if (!value) return '';
-      return value.replace(/更新至\s*/, '').replace(/^全\s*/, '全').slice(0, 8);
+    /* ---------------------- 快捷入口 / 功能菜单 ----------------------
+       内容来自 /api/entries（后台「入口管理」可改），接口失败时保留
+       profile.html 里的默认结构，避免出现空白区域。 */
+    function cyrEntryIcon(name) {
+      return (CYR.entryIcon && name) ? CYR.entryIcon(name) : '';
     }
 
+    function cyrActionHtml(entry) {
+      var inner = cyrEntryIcon(entry.icon) + '<span>' + CYR.esc(entry.title) + '</span>';
+      if (entry.link) {
+        return '<a class="cyr_pf-action" href="' + CYR.esc(entry.link) + '">' + inner + '</a>';
+      }
+      var tip = entry.subtitle || (entry.title + '功能开发中');
+      return '<button class="cyr_pf-action" type="button" data-toast="' +
+        CYR.esc(tip) + '">' + inner + '</button>';
+    }
+
+    function cyrMenuHtml(entry) {
+      var inner = cyrEntryIcon(entry.icon) +
+        '<span>' + CYR.esc(entry.title) + '</span>' +
+        '<i class="cyr_pf-arrow">›</i>';
+      if (entry.link) {
+        return '<a class="cyr_pf-menu-item" href="' + CYR.esc(entry.link) + '">' + inner + '</a>';
+      }
+      var tip = entry.subtitle || (entry.title + '功能开发中');
+      return '<button class="cyr_pf-menu-item" type="button" data-toast="' +
+        CYR.esc(tip) + '">' + inner + '</button>';
+    }
+
+    function cyrBindEntryToast(box) {
+      if (!box) return;
+      box.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('[data-toast]') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        if (CYR.toast) CYR.toast(btn.getAttribute('data-toast'));
+      });
+    }
+
+    function cyrLoadEntries() {
+      if (!window.CYR || typeof CYR.api !== 'function') return;
+
+      CYR.api('/api/entries?module=profile_action').then(function (data) {
+        var list = (data && data.list) || [];
+        console.log('[个人中心] 快捷入口：', list);
+        if (actionsBox && list.length) actionsBox.innerHTML = list.map(cyrActionHtml).join('');
+      }).catch(function (err) {
+        console.error('[个人中心] 快捷入口读取失败，保留默认内容：', err);
+      });
+
+      CYR.api('/api/entries?module=profile_menu').then(function (data) {
+        var list = (data && data.list) || [];
+        console.log('[个人中心] 功能菜单：', list);
+        if (menuBox && list.length) menuBox.innerHTML = list.map(cyrMenuHtml).join('');
+      }).catch(function (err) {
+        console.error('[个人中心] 功能菜单读取失败，保留默认内容：', err);
+      });
+    }
+
+    /* ---------------------- 观看历史 ---------------------- */
     function cyrRenderHistory(list) {
       if (!historyList) return;
       var records = Array.isArray(list)
@@ -79,14 +134,15 @@
       historyList.hidden = false;
       if (historyEmpty) historyEmpty.hidden = true;
       historyList.innerHTML = records.map(function (item) {
-        var ep = cyrShortEpisodes(item.episodes);
+        var ep = String(item.episode || '');
         return '' +
           '<a class="cyr_pf-history-item" href="detail.html?id=' + encodeURIComponent(item.id) + '">' +
             '<div class="cyr_pf-history-thumb">' +
               '<img src="' + CYR.esc(item.poster) + '" alt="' + CYR.esc(item.title) + '" loading="lazy">' +
-              (ep ? '<span class="cyr_pf-history-ep">' + CYR.esc(ep) + '</span>' : '') +
             '</div>' +
-            '<h3>' + CYR.esc(item.title) + '</h3>' +
+            '<h3>' + CYR.esc(item.title) +
+              (ep ? ' <span>' + CYR.esc(ep) + '</span>' : '') +
+            '</h3>' +
           '</a>';
       }).join('');
     }
@@ -223,6 +279,9 @@
     }
 
     /* ---------------------- 初始化 ---------------------- */
+    cyrBindEntryToast(actionsBox);
+    cyrBindEntryToast(menuBox);
+    cyrLoadEntries();
     cyrRenderHistory();
     var user = (CYR.getUser && CYR.getUser()) || null;
     var logged = (CYR.isLoggedIn && CYR.isLoggedIn()) || false;

@@ -106,21 +106,6 @@
   }
 
   /* ---------------------- 文案 ---------------------- */
-  function shortEpisodes(text) {
-    return String(text || '').replace(/\s+/g, '');
-  }
-
-  function flagOf(item) {
-    var tags = item.tags || [];
-    if (tags.indexOf('独播') !== -1) {
-      return '<span class="cyr_hs-flag is-exclusive">独播</span>';
-    }
-    var vip = tags.some(function (tag) {
-      return String(tag).indexOf('会员') !== -1 || String(tag).toUpperCase() === 'VIP';
-    });
-    return vip ? '<span class="cyr_hs-flag is-vip">VIP</span>' : '';
-  }
-
   function progressText(item) {
     if (state.mode === 'follow') {
       return item.episodes ? '已追剧 · ' + item.episodes : '已加入追剧列表';
@@ -146,7 +131,6 @@
   var tabsBox = $('cyr_hs_tabs');
 
   function itemHTML(item) {
-    var ep = shortEpisodes(item.episodes);
     var time = fmtClock(item.time);
     var device = '';
     if (state.mode === 'history') {
@@ -161,8 +145,6 @@
         '<a class="cyr_hs-link" href="detail.html?id=' + encodeURIComponent(item.id) + '">' +
           '<div class="cyr_hs-thumb">' +
             '<img src="' + esc(item.poster) + '" alt="' + esc(item.title) + '" loading="lazy">' +
-            flagOf(item) +
-            (ep ? '<span class="cyr_hs-ep">' + esc(ep) + '</span>' : '') +
           '</div>' +
           '<div class="cyr_hs-body">' +
             '<h3>' + esc(item.title) + '</h3>' +

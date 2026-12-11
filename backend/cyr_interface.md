@@ -40,6 +40,16 @@
 | 25 | `/api/admin/stat/overview` | GET | 仪表盘统计与图表数据 | 管理员 |
 | 26 | `/api/ai/chat` | POST | 问AI（普通响应） | 无 |
 | 27 | `/api/ai/chat/stream` | POST | 问AI（SSE 流式响应） | 无 |
+| 28 | `/api/sidebar` | GET | 侧边栏分组 + 条目（前台抽屉） | 无 |
+| 29 | `/api/entries` | GET | 个人中心快捷入口 / 功能菜单条目 | 无 |
+| 30 | `/api/admin/entry-groups` | GET | 后台入口分组分页 + 模块筛选 | 管理员 |
+| 31 | `/api/admin/entry-groups` | POST | 新增入口分组 | 管理员 |
+| 32 | `/api/admin/entry-groups/:id` | PUT | 修改入口分组 | 管理员 |
+| 33 | `/api/admin/entry-groups/:id` | DELETE | 删除入口分组（级联删条目） | 管理员 |
+| 34 | `/api/admin/entries` | GET | 后台入口条目分页 + 分组筛选 | 管理员 |
+| 35 | `/api/admin/entries` | POST | 新增入口条目 | 管理员 |
+| 36 | `/api/admin/entries/:id` | PUT | 修改入口条目 | 管理员 |
+| 37 | `/api/admin/entries/:id` | DELETE | 删除入口条目 | 管理员 |
 
 ---
 
@@ -746,6 +756,208 @@ data: {"done":true}
 
 ```json
 { "id": 2, "phone": "13900000000", "nickname": "测试用户", "role": "user", "follows": 1, "histories": 3 }
+```
+
+- 修改时间：2026-12-10
+
+---
+
+## 九、页面入口接口（2026-12-10 新增）
+
+> 侧边栏与个人中心的入口不再写死在前端：数据存在 `cyr_entry_group` / `cyr_entry`，
+> 后台「入口管理」页改完即时生效，前台刷新页面即可看到新结构。
+
+### 9.1 侧边栏入口
+
+- 接口路径：`/api/sidebar`
+- HTTP 方法：`GET`
+- 请求参数：无
+- 响应格式：只返回 `status = 1` 的分组与条目，按 `sort_order` 升序
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "module": "sidebar",
+    "list": [
+      {
+        "id": 1,
+        "module": "sidebar",
+        "title": "金币中心",
+        "subtitle": "",
+        "icon": "coin",
+        "iconStyle": "gold",
+        "layout": "coins",
+        "moreText": "查看更多",
+        "sort": 1,
+        "status": 1,
+        "entries": [
+          { "id": 1, "groupId": 1, "title": "签到", "subtitle": "", "icon": "", "actionText": "", "link": "", "badge": "3", "highlight": true, "sort": 1, "status": 1 },
+          { "id": 5, "groupId": 1, "title": "预约领金币", "subtitle": "明日一键领金币", "icon": "clock", "actionText": "去预约", "link": "", "badge": "", "highlight": false, "sort": 5, "status": 1 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- 说明：`layout` 决定渲染形态 —— `coins` 金币卡（有 `badge` 的渲染成签到格，其余渲染成任务行）、`collapse` 折叠卡、`grid` 服务宫格；`iconStyle` 取 `none / gold / orange / gray`。
+- 修改时间：2026-12-10
+
+### 9.2 个人中心入口条目
+
+- 接口路径：`/api/entries?module=profile_action|profile_menu`
+- HTTP 方法：`GET`
+- 请求参数：
+  - `module`：必填，`profile_action`（四宫格快捷入口）或 `profile_menu`（功能菜单）
+- 响应格式：平铺列表，按分组与条目 `sort_order` 升序
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "module": "profile_action",
+    "list": [
+      { "id": 23, "groupId": 7, "groupTitle": "快捷入口", "module": "profile_action", "title": "预约/加追", "subtitle": "", "icon": "list", "actionText": "", "link": "list.html?type=推荐", "badge": "", "highlight": false, "sort": 1, "status": 1 }
+    ]
+  }
+}
+```
+
+- 说明：`link` 非空时渲染成 `a` 直接跳转，为空时渲染成按钮并弹出 `subtitle` 文案；`module` 非法返回 `code = 400`。
+- 修改时间：2026-12-10
+
+### 9.3 后台入口分组列表
+
+- 接口路径：`/api/admin/entry-groups?page=1&size=10&module=sidebar&kw=金币`
+- HTTP 方法：`GET`
+- 鉴权：管理员 token
+- 响应格式：分页结构，`entryCount` 为该组下条目数量
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 8,
+    "page": 1,
+    "size": 10,
+    "list": [
+      { "id": 1, "module": "sidebar", "title": "金币中心", "subtitle": "", "icon": "coin", "iconStyle": "gold", "layout": "coins", "moreText": "查看更多", "sort": 1, "status": 1, "entryCount": 7, "createdAt": "2026-12-10 21:02:11", "entries": [] }
+    ]
+  }
+}
+```
+
+- 修改时间：2026-12-10
+
+### 9.4 后台新增 / 修改入口分组
+
+- 接口路径：`/api/admin/entry-groups`（POST 新增）、`/api/admin/entry-groups/:id`（PUT 修改）
+- 鉴权：管理员 token
+- 请求参数（JSON）：
+
+```json
+{
+  "module": "sidebar",
+  "title": "限时活动",
+  "subtitle": "限时活动专区开发中",
+  "icon": "gift",
+  "iconStyle": "gold",
+  "layout": "grid",
+  "moreText": "",
+  "sort": 7,
+  "status": 1
+}
+```
+
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "分组新增成功", "data": { "id": 9 } }
+```
+
+- 说明：`module` 只能取 `sidebar / profile_action / profile_menu`；`layout` 只能取 `coins / collapse / grid / actions / menu`；`iconStyle` 只能取 `none / gold / orange / gray`；`sort` 传 0 或缺省时自动排到同模块末尾。
+- 修改时间：2026-12-10
+
+### 9.5 后台删除入口分组
+
+- 接口路径：`/api/admin/entry-groups/:id`
+- HTTP 方法：`DELETE`
+- 鉴权：管理员 token
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "分组已删除（组内条目一并删除）", "data": { "id": 9 } }
+```
+
+- 修改时间：2026-12-10
+
+### 9.6 后台入口条目列表
+
+- 接口路径：`/api/admin/entries?page=1&size=10&group_id=1&module=sidebar&kw=金币`
+- HTTP 方法：`GET`
+- 鉴权：管理员 token
+- 响应格式：分页结构，附带 `groupTitle` 与 `module`
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 30,
+    "page": 1,
+    "size": 10,
+    "list": [
+      { "id": 1, "groupId": 1, "groupTitle": "金币中心", "module": "sidebar", "title": "签到", "subtitle": "", "icon": "", "actionText": "", "link": "", "badge": "3", "highlight": true, "sort": 1, "status": 1 }
+    ]
+  }
+}
+```
+
+- 修改时间：2026-12-10
+
+### 9.7 后台新增 / 修改入口条目
+
+- 接口路径：`/api/admin/entries`（POST 新增）、`/api/admin/entries/:id`（PUT 修改）
+- 鉴权：管理员 token
+- 请求参数（JSON）：
+
+```json
+{
+  "groupId": 1,
+  "title": "签到",
+  "subtitle": "",
+  "icon": "",
+  "actionText": "",
+  "link": "",
+  "badge": "3",
+  "highlight": 1,
+  "sort": 1,
+  "status": 1
+}
+```
+
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "条目新增成功", "data": { "id": 31 } }
+```
+
+- 说明：`group_id` 必须存在，否则返回 `code = 404`；`title` 必填；`sort` 传 0 或缺省时自动排到该分组末尾。
+- 修改时间：2026-12-10
+
+### 9.8 后台删除入口条目
+
+- 接口路径：`/api/admin/entries/:id`
+- HTTP 方法：`DELETE`
+- 鉴权：管理员 token
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "条目已删除", "data": { "id": 31 } }
 ```
 
 - 修改时间：2026-12-10

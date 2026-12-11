@@ -10,7 +10,7 @@
     功能名称：腾讯视频移动端·个人中心（我的）
     功能简介：按参考截图还原浅色「我的」页：顶部工具栏、账号卡（昵称 / VIP / 积分钻石 /
               视频VIP·体育VIP·其他套餐 / 免费领VIP卡）、四宫格快捷入口（预约加追、下载、
-              收藏、我的周边）、观看历史横滑（本地存储，可清空）、功能菜单、专属客服、
+              收藏、我的周边）、观看历史横滑（登录后读后端接口，可清空）、功能菜单、专属客服、
               退出登录；管理员额外显示角色徽标与管理员专区入口。
   -->
   <title>个人中心|24001010325 陈禹燃</title>
@@ -24,7 +24,7 @@
 
   <!-- ===================== 顶部工具栏 ===================== -->
   <header class="cyr_pf-topbar">
-    <button class="cyr_pf-menu-btn" type="button" aria-label="更多" data-toast="侧边栏功能开发中">
+    <button class="cyr_pf-menu-btn" type="button" aria-label="更多服务" data-sidebar-open>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="cyr_pf-tools">
@@ -136,6 +136,7 @@
       <a href="admin/index.html">数据概览</a>
       <a href="admin/videos.html">内容管理</a>
       <a href="admin/categories.html">分类管理</a>
+      <a href="admin/entries.html">入口管理</a>
       <a href="admin/users.html">用户管理</a>
     </div>
   </section>
@@ -188,11 +189,11 @@
       <span>摸鱼免费玩</span>
       <i class="cyr_pf-arrow">›</i>
     </button>
-    <a class="cyr_pf-menu-item" href="search.html">
+    <button class="cyr_pf-menu-item" type="button" data-toast="免流量领会员活动开发中">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16.5v-4M9 16.5v-7M13 16.5v-9M17 16.5v-5"/><path d="M3.6 19.4h16.8"/></svg>
       <span>免流量领会员</span>
       <i class="cyr_pf-arrow">›</i>
-    </a>
+    </button>
     <button class="cyr_pf-menu-item" type="button" data-toast="权益中心开发中">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="6" width="16.8" height="12" rx="2.2"/><path d="M7.2 12h6"/><circle cx="17" cy="12" r="1.4"/></svg>
       <span>领权益送会员</span>

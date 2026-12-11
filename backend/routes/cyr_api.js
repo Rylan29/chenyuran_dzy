@@ -12,6 +12,7 @@ const { cyrAuthRequired, cyrAuthOptional, cyrAdminRequired } = require('../middl
 const cyrVideoController = require('../controllers/cyr_video_controller');
 const cyrUserController = require('../controllers/cyr_user_controller');
 const cyrAdminController = require('../controllers/cyr_admin_controller');
+const cyrEntryController = require('../controllers/cyr_entry_controller');
 const cyrAiController = require('../controllers/cyr_ai_controller');
 
 const cyrRouter = express.Router();
@@ -27,6 +28,10 @@ cyrRouter.get('/videos/detail', cyrAuthOptional, cyrWrap(cyrVideoController.cyrD
 cyrRouter.get('/videos/search', cyrAuthOptional, cyrWrap(cyrVideoController.cyrSearch));
 cyrRouter.get('/videos/related', cyrAuthOptional, cyrWrap(cyrVideoController.cyrRelated));
 cyrRouter.get('/categories/list', cyrWrap(cyrVideoController.cyrCategories));
+
+/* ---------------- 页面入口（公开：侧边栏 / 个人中心由后台配制） ---------------- */
+cyrRouter.get('/sidebar', cyrWrap(cyrEntryController.cyrSidebar));
+cyrRouter.get('/entries', cyrWrap(cyrEntryController.cyrEntries));
 
 /* ---------------- 用户（注册 / 登录公开） ---------------- */
 cyrRouter.post('/user/register', cyrWrap(cyrUserController.cyrRegister));
@@ -64,6 +69,17 @@ cyrRouter.put('/admin/users/:id', cyrAdminRequired, cyrWrap(cyrAdminController.c
 cyrRouter.delete('/admin/users/:id', cyrAdminRequired, cyrWrap(cyrAdminController.cyrUserRemove));
 
 cyrRouter.get('/admin/stat/overview', cyrAdminRequired, cyrWrap(cyrAdminController.cyrOverview));
+
+/* 页面入口管理：仅管理员（分组 + 条目） */
+cyrRouter.get('/admin/entry-groups', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminGroupList));
+cyrRouter.post('/admin/entry-groups', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminGroupCreate));
+cyrRouter.put('/admin/entry-groups/:id', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminGroupUpdate));
+cyrRouter.delete('/admin/entry-groups/:id', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminGroupRemove));
+
+cyrRouter.get('/admin/entries', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminEntryList));
+cyrRouter.post('/admin/entries', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminEntryCreate));
+cyrRouter.put('/admin/entries/:id', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminEntryUpdate));
+cyrRouter.delete('/admin/entries/:id', cyrAdminRequired, cyrWrap(cyrEntryController.cyrAdminEntryRemove));
 
 /* ---------------- LLM 能力（公开，便于前台问AI 使用） ---------------- */
 cyrRouter.post('/ai/chat', cyrWrap(cyrAiController.cyrChat));

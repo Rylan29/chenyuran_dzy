@@ -86,7 +86,41 @@ const cyrTables = [
     KEY cyr_idx_history_video (video_id),
     CONSTRAINT cyr_fk_history_user FOREIGN KEY (user_id) REFERENCES cyr_user (id) ON DELETE CASCADE,
     CONSTRAINT cyr_fk_history_video FOREIGN KEY (video_id) REFERENCES cyr_video (id) ON DELETE CASCADE
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户观看历史表'`
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户观看历史表'`,
+
+  `CREATE TABLE IF NOT EXISTS cyr_entry_group (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '分组主键',
+    module ENUM('sidebar','profile_action','profile_menu') NOT NULL COMMENT '所属模块：侧边栏 / 个人中心快捷入口 / 个人中心功能菜单',
+    title VARCHAR(30) NOT NULL COMMENT '分组标题',
+    subtitle VARCHAR(60) NOT NULL DEFAULT '' COMMENT '分组副标题',
+    icon VARCHAR(20) NOT NULL DEFAULT '' COMMENT '图标键名（与前端图标表对应）',
+    icon_style ENUM('none','gold','orange','gray') NOT NULL DEFAULT 'none' COMMENT '图标底色',
+    layout ENUM('coins','collapse','grid','actions','menu') NOT NULL DEFAULT 'grid' COMMENT '渲染布局',
+    more_text VARCHAR(20) NOT NULL DEFAULT '' COMMENT '卡片底部更多按钮文案，留空不显示',
+    sort_order INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越靠前',
+    status TINYINT NOT NULL DEFAULT 1 COMMENT '1 启用 / 0 停用',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    KEY cyr_idx_entry_group_module (module, status)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='页面入口分组表（侧边栏 / 个人中心）'`,
+
+  `CREATE TABLE IF NOT EXISTS cyr_entry (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '条目主键',
+    group_id INT UNSIGNED NOT NULL COMMENT '所属分组 id',
+    title VARCHAR(40) NOT NULL COMMENT '条目名称（签到格则存标签）',
+    subtitle VARCHAR(80) NOT NULL DEFAULT '' COMMENT '副标题 / 未配置链接时的提示文案',
+    icon VARCHAR(20) NOT NULL DEFAULT '' COMMENT '图标键名',
+    action_text VARCHAR(20) NOT NULL DEFAULT '' COMMENT '按钮文案（金币任务胶囊）',
+    link VARCHAR(200) NOT NULL DEFAULT '' COMMENT '跳转地址，留空则点击弹出提示',
+    badge VARCHAR(12) NOT NULL DEFAULT '' COMMENT '金币数字等角标',
+    highlight TINYINT NOT NULL DEFAULT 0 COMMENT '1 高亮（今日签到）',
+    sort_order INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越靠前',
+    status TINYINT NOT NULL DEFAULT 1 COMMENT '1 启用 / 0 停用',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    KEY cyr_idx_entry_group (group_id, status),
+    CONSTRAINT cyr_fk_entry_group FOREIGN KEY (group_id) REFERENCES cyr_entry_group (id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='页面入口条目表'`
 ];
 
 /* ---------------------- 分类测试数据（8 条） ---------------------- */
@@ -168,6 +202,48 @@ const cyrVideos = [
     region: '中国大陆', episodes: '片长 112 分钟', rank: '动画电影口碑榜第1名',
     cast: ['苏鑫', '王亭文', '滕奎兴', '杨婷'], tags: ['动画', '奇幻', '治愈', '国漫'],
     description: '一个沉默的小女孩在海上漂泊，误入一艘五彩斑斓的深海大饭店。那里有会说话的鱼、贪吃的水母和一只总在找妈妈的南河。梦境越绚烂，现实越沉重，她要在醒来之前，学会对这个世界说一句我不怕。'
+  },
+  {
+    title: '尚公主', type: '电视剧', poster: 'images/cyr_his1.jpg', score: 8.7, year: '2026',
+    region: '中国大陆', episodes: '全 40 集', rank: '电视剧古装榜第1名',
+    cast: ['孟子义', '李昀锐', '孔雪儿', '张康乐'], tags: ['古装', '爱情', '权谋', '独播'],
+    description: '大梁最受宠的公主被迫远嫁敌国，红盖头下藏着的却是一把匕首。她隐去身份在异国宫廷里步步为营，与冷面将军从互相试探到并肩而立，一场家国与情爱的博弈就此展开。'
+  },
+  {
+    title: '子夜归', type: '电视剧', poster: 'images/cyr_his2.jpg', score: 8.9, year: '2026',
+    region: '中国大陆', episodes: '全 38 集', rank: '电视剧奇幻榜第1名',
+    cast: ['田曦薇', '许凯', '王弘毅', '李佳琦'], tags: ['古装', '奇幻', '悬疑', '独播'],
+    description: '长安城每逢子夜便有人无故失踪，捉妖师与大理寺少卿联手查案。灯影摇曳的夜市之下，藏着一座以人心为食的妖市，两人在追查真相的路上，也一点点揭开了彼此的身世。'
+  },
+  {
+    title: '一见你就笑', type: '综艺', poster: 'images/cyr_his3.jpg', score: 8.5, year: '2026',
+    region: '中国大陆', episodes: '全 20 期', rank: '综艺热播榜第2名',
+    cast: ['刘浩存', '王安宇', '孙珍妮', '王勉'], tags: ['真人秀', '喜剧', '恋爱', '独播'],
+    description: '一群高甜又搞笑的年轻人凑在一起，用即兴喜剧的方式重演各自的恋爱糗事。没有剧本，只有接不住的梗和停不下来的笑，每一期都在把尴尬变成名场面。'
+  },
+  {
+    title: '潜行', type: '电影', poster: 'images/cyr_his4.jpg', score: 8.8, year: '2025',
+    region: '中国香港', episodes: '片长 118 分钟', rank: '电影犯罪榜第1名',
+    cast: ['刘德华', '林家栋', '彭于晏', '刘雅瑟'], tags: ['犯罪', '动作', '卧底', 'VIP'],
+    description: '卧底警员在毒枭集团潜伏七年，身份即将暴露之际，却发现自己最信任的上线另有秘密。他要在最后一次交易里同时保住性命与证据，也要想清楚自己到底站在哪一边。'
+  },
+  {
+    title: '风暴', type: '电影', poster: 'images/cyr_his5.jpg', score: 8.9, year: '2025',
+    region: '中国香港', episodes: '片长 106 分钟', rank: '电影动作榜第2名',
+    cast: ['刘德华', '古天乐', '吴镇宇', '袁泉'], tags: ['动作', '警匪', '枪战', 'VIP'],
+    description: '重案组督察在一次失败的抓捕后背负污名，唯一的线索指向十年前的老对手。台风过境的夜里，整座城市成了战场，他要在一场风暴里把真相和清白一起抢回来。'
+  },
+  {
+    title: '追龙', type: '电影', poster: 'images/cyr_his6.jpg', score: 9.4, year: '2025',
+    region: '中国香港', episodes: '片长 128 分钟', rank: '电影口碑榜第1名',
+    cast: ['甄子丹', '刘德华', '郑则仕', '姜皓文'], tags: ['犯罪', '传记', '港片', 'VIP'],
+    description: '六十年代的九龙城寨，两个一无所有的年轻人一个握拳一个握算盘，从街头打到牌桌，最终坐上各自的位置。时代给他们机会，也迟早要他们连本带利地还回去。'
+  },
+  {
+    title: '恶行之外', type: '电影', poster: 'images/cyr_his7.jpg', score: 7.7, year: '2026',
+    region: '中国香港', episodes: '片长 112 分钟', rank: '电影悬疑榜第3名',
+    cast: ['古天乐', '林家栋', '林嘉欣', '张继聪'], tags: ['犯罪', '悬疑', '复仇', 'VIP'],
+    description: '一桩看似普通的车祸牵出连环命案，退休警探重返旧案现场。越靠近真相，他越发现凶手一直在等他，而这场追凶本身就是一次精心安排的报复。'
   }
 ];
 
@@ -192,19 +268,101 @@ const cyrFavorites = [
   [6, 10], [6, 11], [7, 12]
 ];
 
-/* ---------------------- 观看历史测试数据（10 条） ----------------------
-   [用户 id, 视频 id, 观看集数, 观看进度 %, 距今小时数] */
+/* ---------------------- 观看历史测试数据（14 条） ----------------------
+   按参考截图填内容：管理员与测试用户各 7 条，时间与进度和截图一致。
+   用片名关联视频，避免依赖自增 id。 */
 const cyrHistories = [
-  [2, 1, '第12集', 33, 2],
-  [2, 3, '第215集', 100, 5],
-  [2, 2, '第9期', 17, 26],
-  [3, 10, '第4集', 4, 30],
-  [3, 11, '第3集', 1, 30],
-  [4, 5, '正片', 91, 31],
-  [5, 6, '正片', 96, 32],
-  [6, 11, '第20集', 62, 50],
-  [7, 4, '第8集', 45, 52],
-  [8, 12, '正片', 28, 80]
+  { user: 2, title: '尚公主', episode: '第01集', progress: 33, time: '2025-10-24 20:26:00' },
+  { user: 2, title: '子夜归', episode: '第38集', progress: 100, time: '2025-02-12 22:13:00' },
+  { user: 2, title: '一见你就笑', episode: '第7期', progress: 17, time: '2025-02-12 17:43:00' },
+  { user: 2, title: '潜行', episode: '', progress: 4, time: '2025-02-03 13:37:00' },
+  { user: 2, title: '风暴', episode: '', progress: 1, time: '2025-02-03 13:36:59' },
+  { user: 2, title: '追龙', episode: '', progress: 91, time: '2025-02-03 13:34:00' },
+  { user: 2, title: '恶行之外', episode: '', progress: 96, time: '2025-02-03 13:31:00' },
+  { user: 1, title: '尚公主', episode: '第01集', progress: 33, time: '2025-10-24 20:26:00' },
+  { user: 1, title: '子夜归', episode: '第38集', progress: 100, time: '2025-02-12 22:13:00' },
+  { user: 1, title: '一见你就笑', episode: '第7期', progress: 17, time: '2025-02-12 17:43:00' },
+  { user: 1, title: '潜行', episode: '', progress: 4, time: '2025-02-03 13:37:00' },
+  { user: 1, title: '风暴', episode: '', progress: 1, time: '2025-02-03 13:36:59' },
+  { user: 1, title: '追龙', episode: '', progress: 91, time: '2025-02-03 13:34:00' },
+  { user: 1, title: '恶行之外', episode: '', progress: 96, time: '2025-02-03 13:31:00' }
+];
+
+/* ---------------------- 页面入口测试数据 ----------------------
+   侧边栏 6 组 + 个人中心快捷入口 1 组 + 功能菜单 1 组，共 8 组；
+   每个条目的图标键名与前端 CYR_ENTRY_ICON 图标表一致。
+   layout 决定渲染形态：coins 金币卡 / collapse 折叠卡 / grid 服务宫格 /
+   actions 四宫格快捷入口 / menu 列表菜单。 */
+const cyrEntryGroups = [
+  {
+    module: 'sidebar', title: '金币中心', icon: 'coin', iconStyle: 'gold',
+    layout: 'coins', moreText: '查看更多', sort: 1,
+    entries: [
+      { badge: '3', title: '签到', highlight: 1 },
+      { badge: '3', title: '明天' },
+      { badge: '5', title: '第3天' },
+      { badge: '5', title: '第4天' },
+      { icon: 'clock', title: '预约领金币', subtitle: '明日一键领金币', actionText: '去预约' },
+      { icon: 'play', title: '看广告领金币', subtitle: '最高可领10000金币', actionText: '去完成' },
+      { icon: 'flame', title: '幸运转盘赢金币', subtitle: '单次最高+1000金币', actionText: '去抽奖' }
+    ]
+  },
+  {
+    module: 'sidebar', title: '爱玩游戏', icon: 'game', iconStyle: 'orange',
+    layout: 'collapse', moreText: '', sort: 2, entries: []
+  },
+  {
+    module: 'sidebar', title: '官方好物', icon: 'goods', iconStyle: 'gray',
+    layout: 'collapse', moreText: '', sort: 3, entries: []
+  },
+  {
+    module: 'sidebar', title: '更多服务', layout: 'grid', moreText: '', sort: 4,
+    entries: [
+      { icon: 'shirt', title: '个性装扮' },
+      { icon: 'book', title: '小说频道' },
+      { icon: 'box', title: '抽卡抽谷' },
+      { icon: 'card', title: '卡牌中心' },
+      { icon: 'popcorn', title: '火龙漫剧' }
+    ]
+  },
+  {
+    module: 'sidebar', title: '福利中心', layout: 'grid', moreText: '', sort: 5,
+    entries: [
+      { icon: 'game', title: '爱玩游戏' },
+      { icon: 'gift', title: '爱玩小游戏' }
+    ]
+  },
+  {
+    module: 'sidebar', title: '免流量看视频', layout: 'grid', moreText: '', sort: 6,
+    entries: [
+      { icon: 'wifi', title: '宽带送会员' },
+      { icon: 'play', title: '领会员月卡' },
+      { icon: 'wifi', title: '领20G流量' }
+    ]
+  },
+  {
+    module: 'profile_action', title: '快捷入口', layout: 'actions', moreText: '', sort: 1,
+    entries: [
+      { icon: 'list', title: '预约/加追', link: 'list.html?type=推荐' },
+      { icon: 'download', title: '下载', subtitle: '暂无下载任务' },
+      { icon: 'star', title: '收藏', link: 'profile.html#cyr_history_card' },
+      { icon: 'bag', title: '我的周边', subtitle: '我的周边商城开发中' }
+    ]
+  },
+  {
+    module: 'profile_menu', title: '功能菜单', layout: 'menu', moreText: '', sort: 1,
+    entries: [
+      { icon: 'coin', title: '我的金币', subtitle: '金币中心开发中' },
+      { icon: 'game', title: '我的游戏', subtitle: '游戏中心开发中' },
+      { icon: 'ticket', title: '额度', subtitle: '额度中心开发中' },
+      { icon: 'order', title: '订单资产', subtitle: '订单资产开发中' },
+      { icon: 'ai', title: '免费看漫剧 / 问AI', link: 'ai.html' },
+      { icon: 'smile', title: '摸鱼免费玩', subtitle: '摸鱼专区开发中' },
+      { icon: 'chart', title: '免流量领会员', subtitle: '免流量领会员活动开发中' },
+      { icon: 'gift', title: '领权益送会员', subtitle: '权益中心开发中' },
+      { icon: 'more', title: '更多', subtitle: '更多功能开发中' }
+    ]
+  }
 ];
 
 async function cyrSeed(conn) {
@@ -265,15 +423,47 @@ async function cyrSeed(conn) {
   /* 观看历史 */
   const [historyRows] = await conn.query('SELECT COUNT(*) AS total FROM cyr_history');
   if (!historyRows[0].total) {
+    let inserted = 0;
     for (const item of cyrHistories) {
+      const [videos] = await conn.query('SELECT id FROM cyr_video WHERE title = ? LIMIT 1', [item.title]);
+      if (!videos.length) continue;
       await conn.query(
         'INSERT INTO cyr_history (user_id, video_id, episode, progress, updated_at) ' +
-        'VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL ? HOUR)) ' +
-        'ON DUPLICATE KEY UPDATE episode = VALUES(episode), progress = VALUES(progress)',
-        item
+        'VALUES (?, ?, ?, ?, ?) ' +
+        'ON DUPLICATE KEY UPDATE episode = VALUES(episode), progress = VALUES(progress), ' +
+        'updated_at = VALUES(updated_at)',
+        [item.user, videos[0].id, item.episode, item.progress, item.time]
       );
+      inserted += 1;
     }
-    console.log('[初始化] 写入观看历史 %s 条', cyrHistories.length);
+    console.log('[初始化] 写入观看历史 %s 条', inserted);
+  }
+
+  /* 页面入口（侧边栏 / 个人中心快捷入口 / 功能菜单） */
+  const [groupRows] = await conn.query('SELECT COUNT(*) AS total FROM cyr_entry_group');
+  if (!groupRows[0].total) {
+    let entryTotal = 0;
+    for (const group of cyrEntryGroups) {
+      const [result] = await conn.query(
+        'INSERT INTO cyr_entry_group (module, title, subtitle, icon, icon_style, layout, more_text, sort_order, status) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)',
+        [group.module, group.title, group.subtitle || '', group.icon || '', group.iconStyle || 'none',
+          group.layout || 'grid', group.moreText || '', group.sort || 0]
+      );
+      const groupId = result.insertId;
+      const entries = group.entries || [];
+      for (let i = 0; i < entries.length; i += 1) {
+        const entry = entries[i];
+        await conn.query(
+          'INSERT INTO cyr_entry (group_id, title, subtitle, icon, action_text, link, badge, highlight, sort_order, status) ' +
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
+          [groupId, entry.title, entry.subtitle || '', entry.icon || '', entry.actionText || '',
+            entry.link || '', entry.badge || '', entry.highlight ? 1 : 0, i + 1]
+        );
+        entryTotal += 1;
+      }
+    }
+    console.log('[初始化] 写入入口分组 %s 组、入口条目 %s 条', cyrEntryGroups.length, entryTotal);
   }
 }
 
@@ -296,17 +486,18 @@ async function cyrMain() {
   for (const sql of cyrTables) {
     await conn.query(sql);
   }
-  console.log('[初始化] 数据表创建完成：cyr_category / cyr_video / cyr_user / cyr_favorite / cyr_history');
+  console.log('[初始化] 数据表创建完成：cyr_category / cyr_video / cyr_user / cyr_favorite / cyr_history / cyr_entry_group / cyr_entry');
 
   await cyrSeed(conn);
 
   const [summary] = await conn.query(
     'SELECT (SELECT COUNT(*) FROM cyr_category) AS c, (SELECT COUNT(*) FROM cyr_video) AS v, ' +
     '(SELECT COUNT(*) FROM cyr_user) AS u, (SELECT COUNT(*) FROM cyr_favorite) AS f, ' +
-    '(SELECT COUNT(*) FROM cyr_history) AS h'
+    '(SELECT COUNT(*) FROM cyr_history) AS h, (SELECT COUNT(*) FROM cyr_entry_group) AS g, ' +
+    '(SELECT COUNT(*) FROM cyr_entry) AS e'
   );
-  console.log('[初始化] 当前数据量：分类 %s / 视频 %s / 用户 %s / 追剧 %s / 历史 %s',
-    summary[0].c, summary[0].v, summary[0].u, summary[0].f, summary[0].h);
+  console.log('[初始化] 当前数据量：分类 %s / 视频 %s / 用户 %s / 追剧 %s / 历史 %s / 入口分组 %s / 入口条目 %s',
+    summary[0].c, summary[0].v, summary[0].u, summary[0].f, summary[0].h, summary[0].g, summary[0].e);
 
   await conn.end();
   console.log('[初始化] 完成，可执行 npm start 启动服务');

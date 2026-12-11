@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin="entries">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    作者：陈禹燃  学号：24001010325
+    建立时间：2026-12-10
+    使用模型：DeepSeek-V4.1-Flash
+    功能名称：腾讯视频复刻·后台入口管理
+    功能简介：维护前台侧边栏与个人中心的入口（分组 + 条目）。分组可配置
+              所属模块、布局、图标与排序；条目可配置名称、图标、跳转链接、
+              角标与上下架。数据来自 /api/admin/entry-groups 与
+              /api/admin/entries，修改后前台刷新即生效，无需改代码。
+  -->
+  <title>入口管理 | 腾讯视频管理后台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/admin.js"></script>
+</head>
+<body>
+
+<div class="cyr_admin">
+  <aside class="cyr_sidebar" id="cyr_sidebar"></aside>
+
+  <div class="cyr_main">
+    <header class="cyr_topbar" id="cyr_topbar"></header>
+
+    <main class="cyr_content">
+      <!-- ===================== 分组 ===================== -->
+      <section class="cyr_panel">
+        <div class="cyr_panel-head">
+          <div>
+            <h2 class="cyr_panel-title">入口分组</h2>
+            <p class="cyr_panel-sub">决定侧边栏卡片的顺序与形态（金币卡 / 折叠卡 / 宫格）</p>
+          </div>
+          <div class="cyr_searchbar">
+            <select class="cyr_input" id="cyr_group_module" aria-label="按模块筛选">
+              <option value="">全部模块</option>
+              <option value="sidebar">侧边栏</option>
+              <option value="profile_action">个人中心·快捷入口</option>
+              <option value="profile_menu">个人中心·功能菜单</option>
+            </select>
+            <input class="cyr_input" id="cyr_group_kw" type="search" placeholder="搜索分组标题">
+            <button class="cyr_btn cyr_btn-primary" id="cyr_group_search" type="button">搜索</button>
+            <button class="cyr_btn cyr_btn-primary" id="cyr_group_add" type="button">+ 新增分组</button>
+          </div>
+        </div>
+
+        <div class="cyr_table-wrap">
+          <table class="cyr_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>标题</th>
+                <th>模块</th>
+                <th>布局</th>
+                <th>排序</th>
+                <th>条目数</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cyr_group_body"></tbody>
+          </table>
+        </div>
+
+        <div class="cyr_pager" id="cyr_group_pager"></div>
+      </section>
+
+      <!-- ===================== 条目 ===================== -->
+      <section class="cyr_panel" style="margin-top:18px">
+        <div class="cyr_panel-head">
+          <div>
+            <h2 class="cyr_panel-title">入口条目</h2>
+            <p class="cyr_panel-sub" id="cyr_entry_tip">选择分组后只看该组条目</p>
+          </div>
+          <div class="cyr_searchbar">
+            <select class="cyr_input" id="cyr_entry_group" aria-label="按分组筛选"></select>
+            <input class="cyr_input" id="cyr_entry_kw" type="search" placeholder="搜索条目名称">
+            <button class="cyr_btn cyr_btn-primary" id="cyr_entry_search" type="button">搜索</button>
+            <button class="cyr_btn cyr_btn-primary" id="cyr_entry_add" type="button">+ 新增条目</button>
+          </div>
+        </div>
+
+        <div class="cyr_table-wrap">
+          <table class="cyr_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>所属分组</th>
+                <th>名称</th>
+                <th>图标</th>
+                <th>角标 / 按钮</th>
+                <th>链接 / 提示</th>
+                <th>排序</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cyr_entry_body"></tbody>
+          </table>
+        </div>
+
+        <div class="cyr_pager" id="cyr_entry_pager"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== 分组弹窗 ===================== -->
+<div class="cyr_modal" id="cyr_group_modal" aria-hidden="true">
+  <div class="cyr_modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cyr_group_modal_title">
+    <div class="cyr_modal-head">
+      <h2 id="cyr_group_modal_title">新增分组</h2>
+      <button class="cyr_modal-close" type="button" data-close="cyr_group_modal" aria-label="关闭">×</button>
+    </div>
+
+    <form id="cyr_group_form">
+      <input type="hidden" id="cyr_group_id">
+      <div class="cyr_modal-body">
+        <div class="cyr_form-grid">
+          <label class="cyr_form-item" for="cyr_group_module_form">
+            <span>所属模块</span>
+            <select class="cyr_input" id="cyr_group_module_form">
+              <option value="sidebar">侧边栏</option>
+              <option value="profile_action">个人中心·快捷入口</option>
+              <option value="profile_menu">个人中心·功能菜单</option>
+            </select>
+          </label>
+          <label class="cyr_form-item" for="cyr_group_layout">
+            <span>渲染布局</span>
+            <select class="cyr_input" id="cyr_group_layout">
+              <option value="coins">金币卡（签到 + 任务）</option>
+              <option value="collapse">折叠卡</option>
+              <option value="grid">服务宫格</option>
+              <option value="actions">快捷入口四宫格</option>
+              <option value="menu">列表菜单</option>
+            </select>
+          </label>
+          <label class="cyr_form-item" for="cyr_group_title">
+            <span>分组标题</span>
+            <input class="cyr_input" id="cyr_group_title" type="text" maxlength="30" placeholder="如 金币中心">
+          </label>
+          <label class="cyr_form-item" for="cyr_group_subtitle">
+            <span>副标题 / 提示文案</span>
+            <input class="cyr_input" id="cyr_group_subtitle" type="text" maxlength="60" placeholder="折叠卡点击后的提示">
+          </label>
+          <label class="cyr_form-item" for="cyr_group_icon">
+            <span>图标</span>
+            <select class="cyr_input" id="cyr_group_icon"></select>
+          </label>
+          <label class="cyr_form-item" for="cyr_group_icon_style">
+            <span>图标底色</span>
+            <select class="cyr_input" id="cyr_group_icon_style">
+              <option value="none">无</option>
+              <option value="gold">金色</option>
+              <option value="orange">橙色</option>
+              <option value="gray">灰色</option>
+            </select>
+          </label>
+          <label class="cyr_form-item" for="cyr_group_more">
+            <span>底部更多按钮文案</span>
+            <input class="cyr_input" id="cyr_group_more" type="text" maxlength="20" placeholder="留空不显示">
+          </label>
+          <label class="cyr_form-item" for="cyr_group_sort">
+            <span>排序值</span>
+            <input class="cyr_input" id="cyr_group_sort" type="number" step="1" placeholder="数字越小越靠前">
+          </label>
+          <label class="cyr_form-item" for="cyr_group_status">
+            <span>状态</span>
+            <select class="cyr_input" id="cyr_group_status">
+              <option value="1">启用</option>
+              <option value="0">停用</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="cyr_modal-foot">
+        <button class="cyr_btn" type="button" data-close="cyr_group_modal">取消</button>
+        <button class="cyr_btn cyr_btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== 条目弹窗 ===================== -->
+<div class="cyr_modal" id="cyr_entry_modal" aria-hidden="true">
+  <div class="cyr_modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cyr_entry_modal_title">
+    <div class="cyr_modal-head">
+      <h2 id="cyr_entry_modal_title">新增条目</h2>
+      <button class="cyr_modal-close" type="button" data-close="cyr_entry_modal" aria-label="关闭">×</button>
+    </div>
+
+    <form id="cyr_entry_form">
+      <input type="hidden" id="cyr_entry_id">
+      <div class="cyr_modal-body">
+        <div class="cyr_form-grid">
+          <label class="cyr_form-item" for="cyr_entry_group_form">
+            <span>所属分组</span>
+            <select class="cyr_input" id="cyr_entry_group_form"></select>
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_title">
+            <span>条目名称</span>
+            <input class="cyr_input" id="cyr_entry_title" type="text" maxlength="40" placeholder="如 个性装扮">
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_subtitle">
+            <span>副标题 / 提示文案</span>
+            <input class="cyr_input" id="cyr_entry_subtitle" type="text" maxlength="80" placeholder="无链接时点击弹出的提示">
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_icon">
+            <span>图标</span>
+            <select class="cyr_input" id="cyr_entry_icon"></select>
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_action">
+            <span>按钮文案</span>
+            <input class="cyr_input" id="cyr_entry_action" type="text" maxlength="20" placeholder="金币任务的胶囊按钮，如 去预约">
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_link">
+            <span>跳转链接</span>
+            <input class="cyr_input" id="cyr_entry_link" type="text" maxlength="200" placeholder="如 list.html?type=推荐，留空则弹提示">
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_badge">
+            <span>角标数字</span>
+            <input class="cyr_input" id="cyr_entry_badge" type="text" maxlength="12" placeholder="签到金币数，如 3">
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_highlight">
+            <span>是否高亮</span>
+            <select class="cyr_input" id="cyr_entry_highlight">
+              <option value="0">否</option>
+              <option value="1">是（今日签到）</option>
+            </select>
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_sort">
+            <span>排序值</span>
+            <input class="cyr_input" id="cyr_entry_sort" type="number" step="1" placeholder="数字越小越靠前">
+          </label>
+          <label class="cyr_form-item" for="cyr_entry_status">
+            <span>状态</span>
+            <select class="cyr_input" id="cyr_entry_status">
+              <option value="1">启用</option>
+              <option value="0">停用</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="cyr_modal-foot">
+        <button class="cyr_btn" type="button" data-close="cyr_entry_modal">取消</button>
+        <button class="cyr_btn cyr_btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/entries.js"></script>
+</body>
+</html>

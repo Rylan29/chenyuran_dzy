@@ -59,7 +59,7 @@
   /* ---------------------- 进入页面守卫 ----------------------
      本脚本在 <head> 中同步执行：无 token 时在页面渲染前就跳转，
      避免管理页内容闪现。普通用户只能进入视频管理，其余页面重定向。 */
-  var CYR_ADMIN_ONLY_PAGES = ['dashboard', 'categories', 'users'];
+  var CYR_ADMIN_ONLY_PAGES = ['dashboard', 'categories', 'users', 'entries'];
 
   if (PAGE === 'login') {
     var cyr_loginUser = cyr_getUser();
@@ -273,6 +273,7 @@
       dashboard: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>',
       videos: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M10 9.2l5 2.8-5 2.8z"/></svg>',
       categories: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h10M4 12h16M4 17.5h7"/></svg>',
+      entries: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="7" height="6" rx="1.4"/><rect x="13" y="4.5" width="7" height="6" rx="1.4"/><rect x="4" y="13.5" width="7" height="6" rx="1.4"/><rect x="13" y="13.5" width="7" height="6" rx="1.4"/></svg>',
       users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.1 2.8-4.8 5.5-4.8s4.9 1.7 5.5 4.8"/><path d="M16 5.6a3 3 0 010 5.8M17.2 14.4c1.8.5 3 2 3.3 4.1"/></svg>',
       home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>',
       logout: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H6.5A1.5 1.5 0 005 6v12a1.5 1.5 0 001.5 1.5H14"/><path d="M17 8l4 4-4 4M21 12H10"/></svg>'
@@ -285,6 +286,7 @@
     { key: 'dashboard', href: 'index.html', label: '仪表盘', icon: 'dashboard' },
     { key: 'videos', href: 'videos.html', label: '视频管理', icon: 'videos' },
     { key: 'categories', href: 'categories.html', label: '分类管理', icon: 'categories' },
+    { key: 'entries', href: 'entries.html', label: '入口管理', icon: 'entries' },
     { key: 'users', href: 'users.html', label: '用户管理', icon: 'users' }
   ];
 
@@ -292,6 +294,7 @@
     dashboard: '仪表盘',
     videos: '视频管理',
     categories: '分类管理',
+    entries: '入口管理',
     users: '用户管理'
   };
 

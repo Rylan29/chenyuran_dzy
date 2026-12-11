@@ -1694,3 +1694,372 @@ button.cyr_tag { cursor: pointer; }
   background: rgba(0, 0, 0, 0.66);
   border: 1px solid rgba(255, 138, 61, 0.5);
 }
+
+/* ===================== 侧边栏抽屉（全站共用） ===================== */
+html.cyr_sb-lock,
+html.cyr_sb-lock body {
+  overflow: hidden;
+}
+
+.cyr_sb {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  /* 关闭时只做位移与透明度过渡，不用 visibility 切换，避免收起动画被瞬间截断 */
+  pointer-events: none;
+}
+
+.cyr_sb.is-open {
+  pointer-events: auto;
+}
+
+.cyr_sb-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.34s ease;
+}
+
+.cyr_sb.is-open .cyr_sb-mask {
+  opacity: 1;
+}
+
+.cyr_sb-stage {
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  width: 100%;
+  max-width: 430px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  /* 宽屏时应用列居中，抽屉收起后会落在应用列左侧，这里裁掉露出的部分 */
+  overflow: hidden;
+}
+
+.cyr_sb-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 86%;
+  max-width: 370px;
+  padding: 14px 12px 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #0e0e10;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-top-right-radius: 16px;
+  border-bottom-right-radius: 16px;
+  box-shadow: 14px 0 36px rgba(0, 0, 0, 0.6);
+  transform: translate3d(-104%, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cyr_sb-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+.cyr_sb.is-open .cyr_sb-sheet {
+  transform: translate3d(0, 0, 0);
+}
+
+.cyr_sb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+}
+
+.cyr_sb-brand {
+  font-size: 14px;
+  font-weight: 600;
+  color: #cfcfd4;
+  letter-spacing: 0.5px;
+}
+
+.cyr_sb-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #b9b9c0;
+}
+
+.cyr_sb-close svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* 卡片 */
+.cyr_sb-card {
+  margin-bottom: 10px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: #17171a;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.cyr_sb-card.cyr_sb-collapse {
+  padding: 4px;
+}
+
+.cyr_sb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #f0f0f2;
+  text-align: left;
+}
+
+.cyr_sb-head.is-button {
+  padding: 10px 8px;
+  border-radius: 10px;
+}
+
+.cyr_sb-head.is-button:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cyr_sb-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f0f0f2;
+}
+
+.cyr_sb-ico {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cyr_sb-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_sb-ico.is-gold {
+  background: #f5c542;
+  color: #3a2a00;
+}
+
+.cyr_sb-ico.is-orange {
+  background: #ff8a3d;
+  color: #2b1400;
+}
+
+.cyr_sb-ico.is-gray {
+  background: #2a2a2f;
+  color: #d8d8dd;
+}
+
+.cyr_sb-caret {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #6f6f76;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_sb-caret.is-down {
+  stroke: #55555c;
+}
+
+/* 金币签到 */
+.cyr_sb-coins {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.cyr_sb-coin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  border-radius: 10px;
+  background: #1f1f23;
+}
+
+.cyr_sb-coin svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #f5c542;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_sb-coin b {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f0f0f2;
+}
+
+.cyr_sb-coin span {
+  font-size: 10px;
+  color: #8a8a90;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.cyr_sb-coin span.is-active {
+  background: #f5c542;
+  color: #3a2a00;
+  font-weight: 600;
+}
+
+/* 金币任务行 */
+.cyr_sb-task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cyr_sb-task-ico {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #24242a;
+  color: #ffb27a;
+}
+
+.cyr_sb-task-ico svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cyr_sb-task-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.cyr_sb-task-txt h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ececef;
+}
+
+.cyr_sb-task-txt p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #8a8a90;
+}
+
+.cyr_sb-pill {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(245, 197, 66, 0.16);
+  color: #f0c65a;
+  font-size: 12px;
+}
+
+.cyr_sb-pill:active {
+  background: rgba(245, 197, 66, 0.26);
+}
+
+.cyr_sb-more {
+  display: block;
+  width: 100%;
+  padding: 10px 0 2px;
+  border: none;
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: #8a8a90;
+  font-size: 12px;
+}
+
+/* 服务宫格 */
+.cyr_sb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 4px;
+  margin-top: 12px;
+}
+
+.cyr_sb-svc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #c9c9cf;
+  font-size: 11px;
+}
+
+.cyr_sb-svc:active {
+  opacity: 0.7;
+}
+
+.cyr_sb-svc svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #e2e2e6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 侧边栏动画降级：系统开启「减少动态效果」时直接切换，不做位移过渡 */
+@media (prefers-reduced-motion: reduce) {
+  .cyr_sb,
+  .cyr_sb-mask,
+  .cyr_sb-sheet {
+    transition-duration: 0.01ms;
+  }
+}
