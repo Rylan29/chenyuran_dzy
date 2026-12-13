@@ -151,8 +151,11 @@ async function cyrChatStream(req, res) {
     res.end();
   }
 
+  /* 客户端断开：只能监听响应流关闭，请求流在 body 读完后就会触发 close，会把正常请求误判为已断开 */
   let closed = false;
-  req.on('close', function () { closed = true; });
+  res.on('close', function () {
+    if (!res.writableEnded) closed = true;
+  });
 
   try {
     if (cyrHasModel()) {

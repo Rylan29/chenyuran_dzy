@@ -341,3 +341,25 @@
   2. 原因：MySQL 8/9 默认 `caching_sha2_password`，服务重启后首次认证需走 RSA 公钥交换，mysql2 默认禁止在非 TLS 连接上获取公钥。
   3. 修复：在 `backend/config/cyr_db.js` 的连接池配置中新增 `allowPublicKeyRetrieval: true`（仅本机课程作业使用），不改动表结构与接口。
 - 验证结果：重启后日志显示 `[数据库] MySQL 连接成功`；`GET /api/health` 返回 `{"code":0,"msg":"ok",...}`，`GET /api/videos/list` 返回 17 条数据；首页 `index.html` 返回 200。
+
+## 2026-12-13 21:05:00 | 修复问AI 页面「请求失败：模型没有返回内容」
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 为什么请求失败（附问AI 页面截图，AI 回复「请求失败：模型没有返回内容」）
+- 关键响应：
+  1. 复现：`POST /api/ai/chat/stream` 直接请求，只返回 `data: {"done":true}`，没有任何 `delta` 分片，前端因此判定「模型没有返回内容」。
+  2. 定位：`cyr_ai_controller.js` 用 `req.on('close')` 判断客户端是否断开；Node 16 起（本机 Node v24）请求流在 body 读完后就会触发 `close`，`closed` 立刻变 true，导致流式循环根本不执行就发送 `done`。
+  3. 修复：改为监听响应流 `res.on('close')`，并用 `res.writableEnded` 排除正常结束的情况，只有响应未写完才判定为客户端断开。
+- 验证结果：同一请求改为返回 54 个 `delta` 分片并以 `{"done":true}` 收尾；非流式 `POST /api/ai/chat` 返回 `code:0` 与完整推荐文案。
+
+## 2026-12-13 21:40:00 | 修复首页轮播图点击总是跳到同一部剧
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 为什么点轮播图跳出来这个而不是点到哪张轮播图就跳转到它相应的页面（附截图：点击轮播图后进入《斗破苍穹年番》详情页）
+- 关键响应：
+  1. 定位：`.cyr_hero-slide` 三张图全部 `position: absolute; inset: 0`，非激活态只是 `opacity: 0`，仍然参与命中测试；DOM 里最后一张（斗破苍穹年番）压在最上层，所以点哪里都命中它的说明文字链接，永远跳到同一部剧。
+  2. 修复样式：给 `.cyr_hero-slide` 加 `pointer-events: none`，`.cyr_hero-slide.is-active` 加 `pointer-events: auto`，只有当前那张可点击。
+  3. 修复交互：`index.js` 给每张 slide 输出 `data-id`，在 `#cyr_hero` 上做事件委托，点击图片任意位置跳 `detail.html?id=`；拖拽位移超过 10px 时置 `moved` 标记，避免滑动切换后误跳转。
+- 验证结果：浏览器实测点击第 2 个指示点后标题变为「现在就出发4」，点击轮播图片区域地址变为 `detail.html?id=2`，详情页主标题为「现在就出发4」。

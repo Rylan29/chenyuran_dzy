@@ -31,6 +31,7 @@
       slideHTML +=
         '<div class="cyr_hero-slide' + (i === 0 ? ' is-active' : '') + '"' +
              ' data-slide="' + i + '"' +
+             ' data-id="' + item.id + '"' +
              ' style="background-image:url(\'' + item.hero + '\')">' +
           '<span class="cyr_badge-exclusive">全网独播</span>' +
           '<a class="cyr_hero-caption" href="detail.html?id=' + item.id + '">' +
@@ -83,10 +84,12 @@
       var startX = 0;
       var startY = 0;
       var dragging = false;
+      var moved = false;
 
       hero.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         dragging = true;
+        moved = false;
         startX = e.clientX;
         startY = e.clientY;
         stopAuto();
@@ -97,6 +100,7 @@
         dragging = false;
         var dx = e.clientX - startX;
         var dy = e.clientY - startY;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) moved = true;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
           showSlide(current + (dx < 0 ? 1 : -1));
         }
@@ -106,6 +110,15 @@
       hero.addEventListener('pointercancel', function () {
         dragging = false;
         startAuto();
+      });
+
+      /* 整张 Banner 可点：拖拽结束后的那次 click 不跳转，说明文字链接交给浏览器默认行为 */
+      hero.addEventListener('click', function (e) {
+        if (moved) { moved = false; return; }
+        if (e.target.closest('.cyr_hero-caption')) return;
+        var slide = e.target.closest('.cyr_hero-slide');
+        var id = slide && slide.getAttribute('data-id');
+        if (id) window.location.href = 'detail.html?id=' + id;
       });
     }
 
