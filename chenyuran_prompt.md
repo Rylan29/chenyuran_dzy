@@ -330,3 +330,14 @@
   4. 后台新增 `admin/entries.html`「入口管理」页：上表维护分组（可配置模块、布局、图标、排序、上下架），下表维护条目，点分组行「看条目」可按组筛选，所有改动写入数据库，前台刷新即生效。
   5. 同步追加 `backend/cyr_database.md`（建表 + 全部 INSERT + 验证查询）与 `backend/cyr_interface.md`（9 个新接口的路径、方法、参数与响应示例）。
 - 验证结果：接口实测 `GET /api/sidebar` 返回 6 组（金币中心 7 条）、`/api/entries?module=profile_action` 返回 4 条、`profile_menu` 返回 9 条；后台接口完成新增分组 → 新增条目 → 修改 → 删除全链路验证通过；浏览器实测首页侧边栏 6 张卡片与金币中心 4 个签到格 / 3 条任务正常渲染，个人中心四宫格 4 项与菜单 9 项由接口渲染，`admin/entries.html` 分组 8 行、条目 30 条分页正常且控制台无报错。
+
+## 2026-12-13 20:30:00 | 启动后端并修复 MySQL 认证失败
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 帮我启动后端
+- 关键响应：
+  1. 启动 `npm start`，服务正常监听 8325，但启动日志出现 `[数据库] 连接失败：Server requested authentication using caching_sha2_password ...`，接口虽返回 `code:0` 但取不到数据。
+  2. 原因：MySQL 8/9 默认 `caching_sha2_password`，服务重启后首次认证需走 RSA 公钥交换，mysql2 默认禁止在非 TLS 连接上获取公钥。
+  3. 修复：在 `backend/config/cyr_db.js` 的连接池配置中新增 `allowPublicKeyRetrieval: true`（仅本机课程作业使用），不改动表结构与接口。
+- 验证结果：重启后日志显示 `[数据库] MySQL 连接成功`；`GET /api/health` 返回 `{"code":0,"msg":"ok",...}`，`GET /api/videos/list` 返回 17 条数据；首页 `index.html` 返回 200。

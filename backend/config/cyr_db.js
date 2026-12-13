@@ -16,7 +16,9 @@ const cyrPool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   charset: 'utf8mb4',
-  dateStrings: true
+  dateStrings: true,
+  /* MySQL 8/9 默认 caching_sha2_password，本机明文连接需允许获取 RSA 公钥，否则首次认证会失败 */
+  allowPublicKeyRetrieval: true
 });
 
 /** 执行查询，统一走连接池 */

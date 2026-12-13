@@ -12,7 +12,7 @@
 ## 二、目录结构
 
 ```
-tencent/
+24001010325cyr_tengxun/
 ├── frontend/                   # 前端（由 Express 静态托管）
 │   ├── index.html              # 首页（一级）
 │   ├── list.html               # 栏目/列表页（二级）
