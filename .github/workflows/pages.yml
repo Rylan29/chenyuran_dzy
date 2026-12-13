@@ -1,0 +1,37 @@
+# 姓名：陈禹燃 | 学号：24001010325 |
+# 时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
+# 功能：把 frontend/ 目录发布为 GitHub Pages 站点根，访问根地址直接看到项目首页（无需跳转）
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload frontend
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./frontend
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
