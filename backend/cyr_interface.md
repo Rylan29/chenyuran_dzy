@@ -50,6 +50,7 @@
 | 35 | `/api/admin/entries` | POST | 新增入口条目 | 管理员 |
 | 36 | `/api/admin/entries/:id` | PUT | 修改入口条目 | 管理员 |
 | 37 | `/api/admin/entries/:id` | DELETE | 删除入口条目 | 管理员 |
+| 38 | `/api/admin/upload` | POST | 后台上传图片（表单 multipart），返回入库路径 | 登录 |
 
 ---
 
@@ -961,3 +962,33 @@ data: {"done":true}
 ```
 
 - 修改时间：2026-12-10
+
+### 9.9 后台图片上传
+
+- 接口路径：`/api/admin/upload`
+- HTTP 方法：`POST`
+- 鉴权：登录 token（`Authorization: Bearer <token>`）
+- 请求参数：`multipart/form-data`，字段名固定为 `file`
+  - 支持格式：JPG / PNG / WEBP / GIF
+  - 大小上限：5MB
+  - 保存位置：`frontend/images/cyr_upload_<时间戳>.<扩展名>`
+- 请求示例（curl）：
+
+```bash
+curl -H "Authorization: Bearer <token>" -F "file=@poster.png" http://127.0.0.1:8325/api/admin/upload
+```
+
+- 响应格式：
+
+```json
+{ "code": 0, "msg": "图片上传成功", "data": { "path": "images/cyr_upload_1797227565230.png" } }
+```
+
+- 失败示例：
+
+```json
+{ "code": 400, "msg": "图片不能超过 5MB", "data": null }
+```
+
+- 说明：返回的 `path` 可直接作为视频的 `poster` / `hero` 字段值入库；未登录返回 401；非图片格式或超过 5MB 返回 400。
+- 修改时间：2026-12-14

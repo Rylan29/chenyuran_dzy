@@ -363,3 +363,66 @@
   2. 修复样式：给 `.cyr_hero-slide` 加 `pointer-events: none`，`.cyr_hero-slide.is-active` 加 `pointer-events: auto`，只有当前那张可点击。
   3. 修复交互：`index.js` 给每张 slide 输出 `data-id`，在 `#cyr_hero` 上做事件委托，点击图片任意位置跳 `detail.html?id=`；拖拽位移超过 10px 时置 `moved` 标记，避免滑动切换后误跳转。
 - 验证结果：浏览器实测点击第 2 个指示点后标题变为「现在就出发4」，点击轮播图片区域地址变为 `detail.html?id=2`，详情页主标题为「现在就出发4」。
+
+## 2026-12-13 22:30:00 | GitHub Pages 根地址显示项目首页
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 为什么点进去跳转的页面是图二而不是图三
+> 可以直接看到我的项目吗不要什么跳转
+- 关键响应：
+  1. 定位：Pages 发布源为 `main` 分支 `/(root)`，仓库根目录没有 `index.html`，Pages 退化为渲染 `README.md`，因此根地址显示项目说明而非首页；首页文件实际在 `frontend/index.html`。
+  2. 第一版方案：根目录新增 `index.html`，用 `meta refresh` 跳转到 `frontend/index.html`。
+  3. 最终方案：新增 `.github/workflows/pages.yml`，用 GitHub Actions 把 `frontend/` 整体发布为站点根，删除根目录跳转页；通过 API 将 Pages 发布源切换为 GitHub Actions 并手动触发部署（首次部署因 GitHub 侧 `Fetching artifact metadata failed` 失败，重跑成功）。
+- 验证结果：根地址返回内容包含 `cyr_hero` 且不含 `refresh`，即直接渲染项目首页；提交 `7f0cfd1` 已推送。
+
+## 2026-12-14 13:20:00 | 启动后端服务
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 帮我启动后端
+- 关键响应：
+  1. 启动前检查：8325 端口空闲、MySQL90 服务 Running。
+  2. 在 `backend/` 下执行 `npm start`，日志输出服务地址与 `[数据库] MySQL 连接成功`。
+- 验证结果：`GET /api/health` 返回 `code:0`；`GET /api/videos/list?page=1&size=1` 返回 `total:17` 与「美人余」完整字段。
+
+## 2026-12-14 13:35:00 | 验证前后端数据接口互通（后台改、前台变）
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 我要前后端数据接口是相通的，在后端平台改前端是能够体现的
+- 关键响应：
+  1. 核查代码：`frontend/js/api.js` 统一封装 `CYR.api`，页面经 `express.static` 托管在 8325 时走同源请求；首页、详情、搜索、个人中心、观看历史均调用接口，仅接口失败时回落到本地 `CYR_DATA`。
+  2. 实测链路：管理员登录取 token → `PUT /api/admin/videos/1` 修改评分与简介 → `GET /api/videos/list`、`/api/videos/detail`、`/api/videos/search` 立刻返回新值（score 9.2 → 9.9，简介含修改标记）→ 再次 PUT 还原为 9.2。
+  3. 说明：后台修改接口要求提交完整视频表单字段（标题等必填），只传部分字段会返回 `code:400 请填写视频标题`；前台刷新即生效，页面请求 `cache: 'no-store'` 无本地缓存。
+- 验证结果：改后前台列表、详情、搜索三处均读到新数据，还原后恢复原值，数据库与前端接口数据一致。
+
+## 2026-12-14 13:50:00 | 后台上传图片替代手填路径
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 这个可以做成直接选图片吗不是写路径（附后台视频弹窗「海报路径」输入框截图）
+- 关键响应：
+  1. 后端新增 `POST /api/admin/upload`：引入 `multer`，图片落盘到 `frontend/images/cyr_upload_<时间戳>.<扩展名>`，限制 5MB、仅 JPG/PNG/WEBP/GIF，返回 `images/xxx.png` 相对路径；未登录 401。
+  2. 后台弹窗把「海报路径 / Hero 路径」两个纯文本框改为「输入框 + 选择图片按钮 + 缩略图预览」，选择文件后立即上传并回填路径，仍支持手填；上传中禁用保存。
+  3. 新增 `backend/middlewares/cyr_upload.js`，并在 `admin.css` 增加 `.cyr_upload` / `.cyr_upload-btn` / `.cyr_upload-preview` 样式。
+- 验证结果：管理员 token 上传 `card1.png` 返回 `images/cyr_upload_1797227565230.png`，文件确实落盘且 `GET /images/...` 返回 200；不带 token 上传返回 401；测试图片已删除。
+
+## 2026-12-14 14:10:00 | 优化后台图片预览：仅有图片时才显示
+
+- 大模型：DeepSeek-V4.1-Flash
+- 提示词全文：
+> 帮我做美观一点，当有照片图片的时候才出现预览（附新增弹窗中两处灰色破图占位截图）
+- 关键响应：
+  1. 原因：`admin.css` 全局规则 `img { display: block; }` 属于作者样式，优先级高于浏览器对 `[hidden]` 的默认 `display:none`，导致 `hidden` 属性失效，空 src 的图片仍然显示破图与灰底。
+  2. 结构改为预览容器 `.cyr_upload-thumb`（默认 `display:none`）内嵌 `img`，脚本加载成功才加 `is-show` 显示，彻底不再用 `hidden` 控制图片。
+  3. 用 `new Image()` 预探测：加载成功才写入 `src` 并显示，失败则清空并隐藏，避免破图闪现；海报缩略图 96×128、Hero 缩略图 160×90，均 `object-fit: cover`，加圆角与投影；按钮增加 hover 高亮。
+- 验证结果：浏览器实测新增弹窗两处预览均为 0×0 不可见、无破图；编辑弹窗海报预览 95×127 正常加载 `images/card10.png`，Hero 与海报相同时不显示预览。
+
+## 2026-12-17 13:27:19 | 提交并推送到 GitHub
+
+- 大模型：DeepSeek-V4.1-Flash-1214
+- 提示词全文：
+> 帮我上传到gitHub上
+- 关键响应：将图片上传功能、预览优化及对应文档改动提交并推送到 origin/main。
+- 验证结果：推送成功，远端 main 与本地同步。

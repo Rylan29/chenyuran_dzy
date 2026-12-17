@@ -6,8 +6,9 @@
 'use strict';
 
 const express = require('express');
-const { cyrWrap } = require('../utils/cyr_response');
+const { cyrWrap, cyrOk, cyrFail } = require('../utils/cyr_response');
 const { cyrAuthRequired, cyrAuthOptional, cyrAdminRequired } = require('../middlewares/cyr_auth');
+const { cyrUpload } = require('../middlewares/cyr_upload');
 
 const cyrVideoController = require('../controllers/cyr_video_controller');
 const cyrUserController = require('../controllers/cyr_user_controller');
@@ -56,6 +57,18 @@ cyrRouter.get('/admin/videos', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVi
 cyrRouter.post('/admin/videos', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoCreate));
 cyrRouter.put('/admin/videos/:id', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoUpdate));
 cyrRouter.delete('/admin/videos/:id', cyrAuthRequired, cyrWrap(cyrAdminController.cyrVideoRemove));
+
+/* 图片上传：后台表单选择本地图片后上传到 frontend/images，返回可直接入库的相对路径 */
+cyrRouter.post('/admin/upload', cyrAuthRequired, function (req, res) {
+  cyrUpload.single('file')(req, res, function (err) {
+    if (err) {
+      const msg = err.code === 'LIMIT_FILE_SIZE' ? '图片不能超过 5MB' : (err.message || '图片上传失败');
+      return cyrFail(res, 400, msg);
+    }
+    if (!req.file) return cyrFail(res, 400, '请选择要上传的图片');
+    return cyrOk(res, { path: 'images/' + req.file.filename }, '图片上传成功');
+  });
+});
 
 /* 分类与用户管理：仅管理员（普通用户 403） */
 

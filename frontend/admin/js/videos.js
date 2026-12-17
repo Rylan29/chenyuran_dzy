@@ -42,6 +42,116 @@
       A.toast((err && err.message) || '操作失败，请稍后再试', 'error');
     }
 
+    /* ---------------------- 图片选择与预览 ---------------------- */
+    /* 后端存的是「tencent/images/x.png」，后台页面在 /admin/ 下，统一归一为站点根路径 */
+    function cyr_imageUrl(path) {
+      var clean = String(path || '').trim().replace(/^\.?\/?tencent\//, '').replace(/^\//, '');
+      return clean ? A.baseUrl() + '/' + clean : '';
+    }
+
+    function cyr_syncPreview(inputId, previewId) {
+      var input = cyr_el(inputId);
+      var thumb = cyr_el(previewId);
+      if (!input || !thumb) return;
+
+      var img = thumb.querySelector('img');
+      if (!img) return;
+
+      var url = cyr_imageUrl(input.value);
+      if (!url) {
+        thumb.classList.remove('is-show');
+        img.removeAttribute('src');
+        return;
+      }
+
+      /* 先探测是否能加载，加载成功才显示预览，避免出现破图占位 */
+      var probe = new window.Image();
+      probe.onload = function () {
+        img.src = url;
+        thumb.classList.add('is-show');
+      };
+      probe.onerror = function () {
+        img.removeAttribute('src');
+        thumb.classList.remove('is-show');
+      };
+      probe.src = url;
+    }
+
+    function cyr_uploadImage(fileInput) {
+      var file = fileInput.files && fileInput.files[0];
+      var targetId = fileInput.getAttribute('data-target');
+      var previewId = fileInput.getAttribute('data-preview');
+      if (!file || !targetId) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        A.toast('图片不能超过 5MB', 'error');
+        fileInput.value = '';
+        return;
+      }
+
+      var label = fileInput.parentNode;
+      var textNode = label ? label.firstChild : null;
+      var oldText = textNode ? textNode.nodeValue : '';
+
+      if (textNode) textNode.nodeValue = '上传中…';
+      if (label) label.classList.add('is-busy');
+
+      var formData = new FormData();
+      formData.append('file', file);
+
+      var headers = {};
+      var token = A.getToken();
+      if (token) headers.Authorization = 'Bearer ' + token;
+
+      window.fetch(A.baseUrl() + '/api/admin/upload', {
+        method: 'POST',
+        headers: headers,
+        body: formData
+      }).then(function (res) {
+        return res.text().then(function (text) {
+          var payload = null;
+          try { payload = text ? JSON.parse(text) : null; } catch (err) { payload = null; }
+          if (res.status === 401 || res.status === 403) {
+            A.clearSession();
+            window.location.replace('login.html');
+            throw new Error('登录状态已失效');
+          }
+          if (!payload || payload.code !== 0 || !payload.data) {
+            throw new Error((payload && payload.msg) || '图片上传失败');
+          }
+          return payload.data;
+        });
+      }).then(function (data) {
+        var input = cyr_el(targetId);
+        if (input) input.value = data.path;
+        cyr_syncPreview(targetId, previewId);
+        A.toast('图片上传成功', 'success');
+      }, function (err) {
+        A.toast((err && err.message) || '图片上传失败，请稍后再试', 'error');
+      }).then(function () {
+        if (textNode) textNode.nodeValue = oldText;
+        if (label) label.classList.remove('is-busy');
+        fileInput.value = '';
+      });
+    }
+
+    function cyr_bindUpload() {
+      var fileInputs = document.querySelectorAll('.cyr_upload-file');
+      [].forEach.call(fileInputs, function (fileInput) {
+        fileInput.addEventListener('change', function () {
+          cyr_uploadImage(fileInput);
+        });
+      });
+
+      ['cyr_video_poster', 'cyr_video_hero'].forEach(function (id) {
+        var input = cyr_el(id);
+        if (!input) return;
+        input.addEventListener('input', function () {
+          cyr_syncPreview(id, id + '_preview');
+        });
+      });
+    }
+
     /* ---------------------- 类型下拉 ---------------------- */
     function cyr_fillTypes(types) {
       if (!typeSelect) return;
@@ -143,6 +253,8 @@
       cyr_el('cyr_video_id').value = '';
       if (modalTitle) modalTitle.textContent = '新增视频';
       if (typeSelect && typeSelect.options.length) typeSelect.selectedIndex = 0;
+      cyr_syncPreview('cyr_video_poster', 'cyr_video_poster_preview');
+      cyr_syncPreview('cyr_video_hero', 'cyr_video_hero_preview');
       A.openModal(MODAL);
       var title = cyr_el('cyr_video_title');
       if (title) title.focus();
@@ -169,12 +281,18 @@
       var statusSelect = cyr_el('cyr_video_status');
       if (statusSelect) statusSelect.value = Number(video.status) === 0 ? '0' : '1';
       if (modalTitle) modalTitle.textContent = '编辑视频';
+      cyr_syncPreview('cyr_video_poster', 'cyr_video_poster_preview');
+      cyr_syncPreview('cyr_video_hero', 'cyr_video_hero_preview');
       A.openModal(MODAL);
     }
 
     /* ---------------------- 保存 ---------------------- */
     function cyr_submit(ev) {
       ev.preventDefault();
+      if (document.querySelector('.cyr_upload-btn.is-busy')) {
+        A.toast('图片上传中，请稍候再保存', 'error');
+        return;
+      }
       var id = cyr_value('cyr_video_id');
       var title = cyr_value('cyr_video_title');
       var type = typeSelect ? typeSelect.value : '';
@@ -280,6 +398,7 @@
 
     if (form) form.addEventListener('submit', cyr_submit);
 
+    cyr_bindUpload();
     cyr_loadTypes();
     cyr_load();
   });
