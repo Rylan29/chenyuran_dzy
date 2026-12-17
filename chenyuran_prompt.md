@@ -437,3 +437,11 @@
   2. 通过 GitHub API 将 Pages 的 `build_type` 从 `legacy` 改为 `workflow`，并手动触发 `pages.yml` 重新部署，使 frontend/ 成为站点根目录。
   3. 首页在接口不可用时会回落到 `js/data.js` 的本地数据渲染，因此纯静态托管也能看到完整页面。
 - 验证结果：`https://rylan29.github.io/chenyuran_dzy/` 返回 frontend/index.html（HTTP 200），css/js/images 资源均可访问；工作流运行成功。
+
+## 2026-12-17 15:19:44 | 再次上传到 GitHub
+
+- 大模型：DeepSeek-V4.1-Flash-1214
+- 提示词全文：
+> 上传到我的gitHub上
+- 关键响应：检查工作区，源码与文档已与 origin/main 同步，仅追加本次记录并推送；测试上传图片仍保留本地未提交。
+- 验证结果：推送成功，main 与 origin/main 一致。
