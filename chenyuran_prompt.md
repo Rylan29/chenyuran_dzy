@@ -426,3 +426,14 @@
 > 帮我上传到gitHub上
 - 关键响应：将图片上传功能、预览优化及对应文档改动提交并推送到 origin/main。
 - 验证结果：推送成功，远端 main 与本地同步。
+
+## 2026-12-17 13:34:35 | GitHub Pages 根地址直接展示项目首页
+
+- 大模型：DeepSeek-V4.1-Flash-1214
+- 提示词全文：
+> 帮我把图片2改为图片1那样的，点击网址就直接能看到我图片1的内容这样的
+- 关键响应：
+  1. 原因：仓库 Pages 发布来源是旧版「Deploy from a branch（main / 根目录）」，GitHub 把根目录 README.md 用 Jekyll 渲染成文档页，覆盖了 `.github/workflows/pages.yml` 发布的 frontend 站点。
+  2. 通过 GitHub API 将 Pages 的 `build_type` 从 `legacy` 改为 `workflow`，并手动触发 `pages.yml` 重新部署，使 frontend/ 成为站点根目录。
+  3. 首页在接口不可用时会回落到 `js/data.js` 的本地数据渲染，因此纯静态托管也能看到完整页面。
+- 验证结果：`https://rylan29.github.io/chenyuran_dzy/` 返回 frontend/index.html（HTTP 200），css/js/images 资源均可访问；工作流运行成功。
